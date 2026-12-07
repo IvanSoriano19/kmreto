@@ -1,65 +1,48 @@
 import { useRef, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { ChevronLeft } from 'lucide-react'
-import { supabase } from '../SupabaseClient'
 import { Button } from '@/components/ui/button'
-import { ListRowLink } from '@/components/km/ListRow'
-import { IconCrear, IconUnirse } from '@/components/icons'
+import { BotonAtras } from '@/components/km/BotonAtras'
+import { OpcionesNuevoGrupo } from '@/components/km/ListaGrupos'
+import { PantallaCentrada } from '@/components/km/Pantalla'
 import { ReglasGrupoForm } from '@/components/GrupoAjustesSheet'
-import { useAppUI } from '@/context/AppUIContext'
-import { generarCodigo } from '@/lib/grupos'
+import { useUsuarioId } from '@/context/SesionContext'
+import { crearGrupo, unirseConCodigo } from '@/lib/datos'
 
-function BackButton({ onClick }) {
-  return (
-    <button onClick={onClick} className="mb-1 flex items-center gap-0.5 self-start text-[15px] text-k-accent-ink">
-      <ChevronLeft className="h-4 w-4" strokeWidth={2.2} />
-      Atrás
-    </button>
-  )
+function Cabecera({ titulo, children }) {
+    return (
+        <div className="flex flex-col gap-2">
+            <h2 className="text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] text-k-text">{titulo}</h2>
+            <p className="text-[15px] leading-relaxed text-k-text2">{children}</p>
+        </div>
+    )
 }
 
 function CrearGrupo({ onBack }) {
     const navigate = useNavigate()
-    const { notifySaved } = useAppUI()
+    const yo = useUsuarioId()
 
     async function crear(reglas) {
-        const { data: { user } } = await supabase.auth.getUser()
-
-        // El código es único; si coincide con otro (muy raro), se prueba otro.
-        let reto = null
-        for (let intento = 0; intento < 3 && !reto; intento++) {
-            const { data, error } = await supabase
-                .from('retos')
-                .insert({ ...reglas, codigo_invitacion: generarCodigo(), creado_por: user.id })
-                .select()
-                .single()
-            if (data) reto = data
-            else if (error?.code !== '23505') return 'No se ha podido crear el grupo'
+        try {
+            const id = await crearGrupo(yo, reglas)
+            navigate(`/grupos/${id}`, { replace: true })
+        } catch (error) {
+            return error.message === 'grupo_sin_miembro'
+                ? 'El grupo se ha creado, pero no se ha podido añadirte'
+                : 'No se ha podido crear el grupo'
         }
-        if (!reto) return 'No se ha podido crear el grupo'
-
-        const { error: errorMiembro } = await supabase.from('reto_miembros').insert({ reto_id: reto.id, user_id: user.id })
-        if (errorMiembro) return 'El grupo se ha creado, pero no se ha podido añadirte'
-
-        notifySaved()
-        navigate(`/grupos/${reto.id}`, { replace: true })
     }
 
     return (
-        <div className="flex w-full max-w-sm flex-col gap-5">
-            <BackButton onClick={onBack} />
-            <div className="flex flex-col gap-2">
-                <h2 className="text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] text-k-text">Crear un grupo</h2>
-                <p className="text-[15px] leading-relaxed text-k-text2">Podrás cambiar las reglas más adelante desde los ajustes del grupo.</p>
-            </div>
+        <>
+            <BotonAtras onClick={onBack} />
+            <Cabecera titulo="Crear un grupo">Podrás cambiar las reglas más adelante desde los ajustes del grupo.</Cabecera>
             <ReglasGrupoForm submitLabel="Crear y entrar" onSubmit={crear} />
-        </div>
+        </>
     )
 }
 
 function UnirseGrupo({ onBack }) {
     const navigate = useNavigate()
-    const { notifySaved } = useAppUI()
     const [codigo, setCodigo] = useState('')
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
@@ -81,27 +64,19 @@ function UnirseGrupo({ onBack }) {
         e.preventDefault()
         setLoading(true)
         setError('')
-
-        // La búsqueda por código la hace la base de datos: sin ser miembro no se
-        // pueden leer los grupos.
-        const { data: retoId, error: rpcError } = await supabase.rpc('unirse_con_codigo', { codigo })
-        setLoading(false)
-
-        if (rpcError) {
-            setError(rpcError.message?.includes('codigo_no_encontrado') ? 'Código no encontrado, revísalo' : 'No se ha podido entrar en el grupo')
-            return
+        try {
+            const retoId = await unirseConCodigo(codigo)
+            navigate(`/grupos/${retoId}`, { replace: true })
+        } catch (error) {
+            setLoading(false)
+            setError(error.message?.includes('codigo_no_encontrado') ? 'Código no encontrado, revísalo' : 'No se ha podido entrar en el grupo')
         }
-        notifySaved()
-        navigate(`/grupos/${retoId}`, { replace: true })
     }
 
     return (
-        <div className="flex w-full max-w-sm flex-col gap-5">
-            <BackButton onClick={onBack} />
-            <div className="flex flex-col gap-2">
-                <h2 className="text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] text-k-text">Tu código</h2>
-                <p className="text-[15px] leading-relaxed text-k-text2">Pídeselo a alguien del grupo. Tus actividades contarán desde hoy.</p>
-            </div>
+        <>
+            <BotonAtras onClick={onBack} />
+            <Cabecera titulo="Tu código">Pídeselo a alguien del grupo. Tus actividades contarán desde hoy.</Cabecera>
             <form onSubmit={handleUnirse} className="flex flex-col gap-4">
                 <div className="flex gap-2">
                     {Array.from({ length: 6 }).map((_, i) => (
@@ -121,7 +96,7 @@ function UnirseGrupo({ onBack }) {
                     {loading ? 'Buscando…' : 'Unirme'}
                 </Button>
             </form>
-        </div>
+        </>
     )
 }
 
@@ -136,23 +111,19 @@ export default function NuevoGrupo() {
     const volver = location.state?.vista ? salir : () => setVista('menu')
 
     return (
-        <div className="flex min-h-screen flex-col justify-center bg-k-bg px-6 py-10 transition-colors">
+        <PantallaCentrada className={vista === 'menu' ? 'flex flex-col gap-6' : 'flex flex-col gap-5'}>
             {vista === 'menu' && (
-                <div className="mx-auto flex w-full max-w-sm flex-col gap-6">
-                    <BackButton onClick={salir} />
+                <>
+                    <BotonAtras onClick={salir} />
                     <div className="flex flex-col gap-2">
                         <h2 className="text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-k-text">Nuevo grupo</h2>
                         <p className="text-[15px] leading-relaxed text-k-text2">Cada actividad que registres contará en todos tus grupos a la vez, con las reglas de cada uno.</p>
                     </div>
-                    <div className="flex flex-col overflow-hidden rounded-lg border border-k-sep bg-k-surface">
-                        <ListRowLink icon={IconCrear} title="Crear un grupo" subtitle="Tú pones las reglas y compartes el código" onClick={() => setVista('crear')} />
-                        <div className="h-px bg-k-sep" />
-                        <ListRowLink icon={IconUnirse} title="Unirme con un código" subtitle="Seis caracteres que te pasa el grupo" onClick={() => setVista('unirse')} />
-                    </div>
-                </div>
+                    <OpcionesNuevoGrupo onElegir={setVista} className="border border-k-sep shadow-none dark:shadow-none" />
+                </>
             )}
-            {vista === 'crear'  && <div className="mx-auto flex w-full justify-center"><CrearGrupo  onBack={volver} /></div>}
-            {vista === 'unirse' && <div className="mx-auto flex w-full justify-center"><UnirseGrupo onBack={volver} /></div>}
-        </div>
+            {vista === 'crear' && <CrearGrupo onBack={volver} />}
+            {vista === 'unirse' && <UnirseGrupo onBack={volver} />}
+        </PantallaCentrada>
     )
 }

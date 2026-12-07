@@ -31,3 +31,15 @@ export function Kicker({ className, children, ...props }) {
     </p>
   )
 }
+
+// Caja con borde que agrupa campos de formulario separados por filetes.
+export function CajaCampos({ className, children }) {
+  return (
+    <div className={cn('flex flex-col overflow-hidden rounded-lg border border-k-sep bg-k-surface', className)}>
+      {children}
+    </div>
+  )
+}
+
+// Filete horizontal entre filas o campos.
+export const Filete = () => <div className="h-px bg-k-sep" />

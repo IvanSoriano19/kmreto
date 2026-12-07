@@ -1,15 +1,14 @@
 import { useState } from 'react'
-import { supabase } from '@/SupabaseClient'
 import { useAppUI } from '@/context/AppUIContext'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetCloseButton } from '@/components/ui/sheet'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { DEPORTES_LIST } from '@/utils'
+import { CajaCampos } from '@/components/km/Card'
+import { Chip } from '@/components/km/Chip'
+import { DEPORTES } from '@/lib/actividades'
+import { actualizarGrupo, eliminarGrupo } from '@/lib/datos'
+import { hoyISO } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
-
-function hoyISO() {
-  return new Date().toISOString().split('T')[0]
-}
 
 function Fila({ label, children, first = false }) {
   return (
@@ -54,7 +53,7 @@ export function ReglasGrupoForm({ inicial = {}, submitLabel, onSubmit, children 
       objetivo_km: meta,
       objetivo_grupo_km: metaGrupo,
       // Ninguno marcado = cuentan todos los deportes.
-      deportes: deportes.length ? DEPORTES_LIST.filter(d => deportes.includes(d)) : null,
+      deportes: deportes.length ? DEPORTES.filter(d => deportes.includes(d)) : null,
       fecha_inicio: fechaInicio,
       fecha_fin: fechaFin || null,
     })
@@ -64,13 +63,13 @@ export function ReglasGrupoForm({ inicial = {}, submitLabel, onSubmit, children 
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <div className="flex flex-col overflow-hidden rounded-lg border border-k-sep bg-k-surface">
+      <CajaCampos>
         <Input placeholder="Nombre del grupo, p. ej. Club Runners 2026" value={nombre} onChange={e => setNombre(e.target.value)} />
-      </div>
+      </CajaCampos>
 
       <div className="flex flex-col gap-2">
         <p className="text-[13px] font-semibold text-k-text2">Metas</p>
-        <div className="flex flex-col overflow-hidden rounded-lg border border-k-sep bg-k-surface">
+        <CajaCampos>
           <Fila label="Por persona" first>
             <span className="flex items-baseline gap-1.5">
               <input type="number" inputMode="numeric" min="1" value={objetivo} onChange={e => setObjetivo(e.target.value)} className={cn(inputDerecha, 'w-20 tabular-nums')} />
@@ -83,35 +82,22 @@ export function ReglasGrupoForm({ inicial = {}, submitLabel, onSubmit, children 
               <span className="text-[13px] text-k-text2">km</span>
             </span>
           </Fila>
-        </div>
+        </CajaCampos>
       </div>
 
       <div className="flex flex-col gap-2">
         <p className="text-[13px] font-semibold text-k-text2">Deportes que cuentan</p>
         <div className="flex flex-wrap gap-2">
-          {DEPORTES_LIST.map(d => {
-            const activo = deportes.includes(d)
-            return (
-              <button
-                key={d}
-                type="button"
-                onClick={() => toggleDeporte(d)}
-                className={cn(
-                  'rounded-full px-3.5 py-1.5 text-[13px] font-medium',
-                  activo ? 'bg-k-accent-soft text-k-accent-ink' : 'border border-k-sep text-k-text2'
-                )}
-              >
-                {d}
-              </button>
-            )
-          })}
+          {DEPORTES.map(d => (
+            <Chip key={d} activo={deportes.includes(d)} onClick={() => toggleDeporte(d)}>{d}</Chip>
+          ))}
         </div>
         <p className="text-xs text-k-text2">{deportes.length ? 'Solo suman los marcados.' : 'Sin marcar ninguno, cuentan todos.'}</p>
       </div>
 
       <div className="flex flex-col gap-2">
         <p className="text-[13px] font-semibold text-k-text2">Fechas</p>
-        <div className="flex flex-col overflow-hidden rounded-lg border border-k-sep bg-k-surface">
+        <CajaCampos>
           <Fila label="Empieza" first>
             <input type="date" value={fechaInicio} onChange={e => setFechaInicio(e.target.value)} required className={inputDerecha} />
           </Fila>
@@ -123,7 +109,7 @@ export function ReglasGrupoForm({ inicial = {}, submitLabel, onSubmit, children 
               )}
             </span>
           </Fila>
-        </div>
+        </CajaCampos>
         <p className="text-xs text-k-text2">A cada persona le cuenta desde el día en que se une.</p>
       </div>
 
@@ -136,21 +122,27 @@ export function ReglasGrupoForm({ inicial = {}, submitLabel, onSubmit, children 
   )
 }
 
-export default function GrupoAjustesSheet({ open, onOpenChange, reto, onGuardado, onEliminado }) {
+export default function GrupoAjustesSheet({ open, onOpenChange, reto, onEliminado }) {
   const { showToast } = useAppUI()
 
   async function guardar(cambios) {
-    const { error } = await supabase.from('retos').update(cambios).eq('id', reto.id)
-    if (error) return 'No se han podido guardar los cambios'
+    try {
+      await actualizarGrupo(reto.id, cambios)
+    } catch {
+      return 'No se han podido guardar los cambios'
+    }
     onOpenChange(false)
     showToast('Grupo actualizado')
-    onGuardado()
   }
 
   async function eliminar() {
     if (!window.confirm(`¿Eliminar "${reto.nombre}" para todos sus miembros? Las actividades de cada uno no se borran.`)) return
-    const { error } = await supabase.from('retos').delete().eq('id', reto.id)
-    if (error) { showToast('No se ha podido eliminar el grupo'); return }
+    try {
+      await eliminarGrupo(reto.id)
+    } catch {
+      showToast('No se ha podido eliminar el grupo')
+      return
+    }
     onOpenChange(false)
     showToast('Grupo eliminado')
     onEliminado()

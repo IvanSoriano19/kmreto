@@ -4,6 +4,7 @@ import { useAppUI } from '@/context/AppUIContext'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetCloseButton } from '@/components/ui/sheet'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { CajaCampos, Filete } from '@/components/km/Card'
 
 const MIN_LONGITUD = 6
 
@@ -45,7 +46,7 @@ export function NuevaContrasenaForm({ onDone, className = '' }) {
 
   return (
     <form onSubmit={handleSubmit} className={`flex flex-col gap-2.5 ${className}`}>
-      <div className="flex flex-col overflow-hidden rounded-lg border border-k-sep bg-k-surface">
+      <CajaCampos>
         <Input
           type="password"
           placeholder="Nueva contraseña"
@@ -54,7 +55,7 @@ export function NuevaContrasenaForm({ onDone, className = '' }) {
           value={nueva}
           onChange={e => setNueva(e.target.value)}
         />
-        <div className="h-px bg-k-sep" />
+        <Filete />
         <Input
           type="password"
           placeholder="Repite la contraseña"
@@ -62,7 +63,7 @@ export function NuevaContrasenaForm({ onDone, className = '' }) {
           value={repetir}
           onChange={e => setRepetir(e.target.value)}
         />
-      </div>
+      </CajaCampos>
       <p className={`text-[13px] ${error ? 'text-k-danger' : 'text-k-text2'}`}>
         {error || `Mínimo ${MIN_LONGITUD} caracteres.`}
       </p>
