@@ -151,13 +151,13 @@ export default function NuevaActividadSheet() {
                     type="button"
                     onClick={() => setDeporte(d)}
                     className={cn(
-                      'flex flex-col items-center gap-1.5 rounded-2xl border py-3 text-xs font-medium transition-colors',
+                      'flex flex-col items-center gap-1.5 rounded-2xl border py-3.5 text-[13px] font-medium transition-colors',
                       active
                         ? 'border-k-accent bg-k-accent-soft text-k-accent-ink'
-                        : 'border-k-sep bg-transparent text-k-text2'
+                        : 'border-k-sep bg-transparent text-k-text'
                     )}
                   >
-                    <Icon className="h-[22px] w-[22px]" />
+                    <Icon className="h-[26px] w-[26px] text-k-accent-ink" />
                     {d}
                   </button>
                 )
