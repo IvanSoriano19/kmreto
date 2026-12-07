@@ -4,7 +4,8 @@ import { supabase } from '../SupabaseClient'
 import { hayErrorDeEnlace, olvidarErrorDeEnlace } from '@/lib/recuperacion'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { IconTrail } from '@/components/icons'
+import { Logo } from '@/components/brand/Logo'
+import { NOMBRE_APP } from '@/lib/marca'
 import { ChevronLeft } from 'lucide-react'
 
 export default function Login() {
@@ -58,13 +59,14 @@ export default function Login() {
   return (
     <div className="flex min-h-screen flex-col justify-center bg-k-bg px-6 transition-colors">
       <div className="mx-auto w-full max-w-sm">
-        <div className="mb-8 flex flex-col gap-2.5">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-k-accent">
-            {/* Mismo encuadre que public/favicon.svg: montaña al 70 % y centrada ópticamente */}
-            <IconTrail viewBox="-1.1 1.9 25.6 25.6" className="h-11 w-11 text-white" strokeWidth={1.9} />
-          </div>
-          <h1 className="mt-1.5 text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] text-k-text">Senda</h1>
-          <p className="text-[15px] leading-relaxed text-k-text2">Suma y sigue. Los kilómetros de tu grupo, en un solo sitio.</p>
+        <div className="mb-8 flex flex-col gap-4">
+          <h1 aria-label={NOMBRE_APP}>
+            <Logo apilado simboloClassName="h-[64px]" textoClassName="text-[32px] leading-[0.95]" className="gap-4" />
+          </h1>
+          {/* Lema de marca, oculto de momento (activar también LEMA en src/lib/marca.js):
+          <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-k-text2">{LEMA}</p>
+          */}
+          <p className="text-[15px] leading-relaxed text-k-text2">Los kilómetros de tu grupo, en un solo sitio.</p>
         </div>
 
         {recuperando ? (

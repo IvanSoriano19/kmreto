@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../SupabaseClient'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { IconTrail } from '@/components/icons'
+import { LogoIcono } from '@/components/brand/Logo'
 
 export default function Register() {
   const navigate = useNavigate()
@@ -34,9 +34,7 @@ export default function Register() {
     <div className="flex min-h-screen flex-col justify-center bg-k-bg px-6 transition-colors">
       <div className="mx-auto w-full max-w-sm">
         <div className="mb-8 flex flex-col gap-2.5">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-k-accent">
-            <IconTrail className="h-[26px] w-[26px] text-white" strokeWidth={1.8} />
-          </div>
+          <LogoIcono className="h-12 w-12" />
           <h1 className="mt-1.5 text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] text-k-text">Crear cuenta</h1>
           <p className="text-[15px] leading-relaxed text-k-text2">Únete al reto familiar.</p>
         </div>

@@ -3,6 +3,8 @@ import { Plus } from 'lucide-react'
 import { useAppUI } from '@/context/AppUIContext'
 import { IconHome, IconGrupos, IconHistorial, IconPerfil } from '@/components/icons'
 import { Button } from '@/components/ui/button'
+import { LogoIcono } from '@/components/brand/Logo'
+import { NOMBRE_APP } from '@/lib/marca'
 import { cn } from '@/lib/utils'
 
 const tabs = [
@@ -21,11 +23,9 @@ export default function DesktopSidebar() {
 
   return (
     <aside className="fixed left-0 top-0 z-50 hidden h-screen w-56 flex-col border-r border-k-sep bg-k-surface md:flex">
-      <div className="flex items-center gap-2.5 border-b border-k-sep px-6 py-5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-k-accent">
-          <IconHome className="h-[18px] w-[18px] text-white" strokeWidth={1.9} />
-        </div>
-        <span className="text-[15px] font-semibold text-k-text">Senda</span>
+      <div className="flex items-center gap-2.5 border-b border-k-sep px-5 py-5">
+        <LogoIcono className="h-9 w-9" />
+        <span className="text-[15px] font-bold tracking-[-0.02em] text-k-brand-ink">{NOMBRE_APP}</span>
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 px-3 py-4">

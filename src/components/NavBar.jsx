@@ -31,9 +31,9 @@ export default function NavBar() {
               key="add"
               onClick={openSheet}
               aria-label="Nueva actividad"
-              className="mx-0.5 mb-0.5 flex h-[50px] w-[50px] flex-none items-center justify-center rounded-full bg-k-accent shadow-[0_4px_14px_var(--k-accent-soft)]"
+              className="mx-0.5 mb-0.5 flex h-[50px] w-[50px] flex-none items-center justify-center rounded-full bg-k-accent shadow-[0_6px_16px_rgba(15,59,46,.28)]"
             >
-              <Plus className="h-[26px] w-[26px] text-white" strokeWidth={2.2} />
+              <Plus className="h-[26px] w-[26px] text-k-accent-foreground" strokeWidth={2.2} />
             </button>
           )
         }
@@ -45,7 +45,7 @@ export default function NavBar() {
             onClick={() => navigate(tab.path)}
             className={cn(
               'flex flex-1 flex-col items-center gap-[3px] px-0.5 py-1 text-[10px] font-medium',
-              active ? 'text-k-accent-ink' : 'text-k-text2'
+              active ? 'font-semibold text-k-accent-ink' : 'text-k-text3'
             )}
           >
             <Icon className="h-[25px] w-[25px]" />

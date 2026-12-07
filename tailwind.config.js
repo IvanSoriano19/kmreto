@@ -5,10 +5,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'system-ui', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        sans: ['Sora', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'system-ui', '"Helvetica Neue"', 'Arial', 'sans-serif'],
       },
       colors: {
-        // shadcn/ui semantic tokens, mapped onto the Senda "Nativa" palette
+        // shadcn/ui semantic tokens, mapped onto the Destino Diario palette
         border: 'var(--k-sep)',
         input: 'var(--k-sep)',
         ring: 'var(--k-accent)',
@@ -49,8 +49,12 @@ export default {
         'k-accent': 'var(--k-accent)',
         'k-accent-ink': 'var(--k-accent-ink)',
         'k-accent-soft': 'var(--k-accent-soft)',
+        'k-accent-foreground': 'var(--k-accent-foreground)',
         'k-nav': 'var(--k-nav)',
         'k-danger': 'var(--k-danger)',
+        'k-brand': 'var(--k-brand)',
+        'k-brand-foreground': 'var(--k-brand-foreground)',
+        'k-brand-ink': 'var(--k-brand-ink)',
       },
       borderRadius: {
         lg: 'var(--k-radius)',
