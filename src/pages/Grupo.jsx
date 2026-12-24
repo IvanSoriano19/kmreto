@@ -55,7 +55,7 @@ export default function Grupo() {
     }
 
     async function handleSalir() {
-        if (!window.confirm(`¿Seguro que quieres salir de "${reto.nombre}"? Tus actividades no se borran.`)) return
+        if (!window.confirm(`¿Seguro que quieres salir de "${reto.nombre}"? Tus actividades no se borran y, si vuelves a entrar, te seguirán contando las de antes.`)) return
         try {
             await salirDeGrupo(id, yo)
             showToast('Has salido del grupo')

@@ -29,7 +29,11 @@ export default function Login() {
     setLoading(true)
     setError('')
     const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) setError('Email o contraseña incorrectos')
+    if (error) {
+      setError(error.code === 'email_not_confirmed'
+        ? 'Aún no has confirmado tu email. Abre el enlace que te enviamos al registrarte.'
+        : 'Email o contraseña incorrectos')
+    }
     setLoading(false)
   }
 

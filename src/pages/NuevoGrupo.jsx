@@ -6,6 +6,7 @@ import { OpcionesNuevoGrupo } from '@/components/km/ListaGrupos'
 import { PantallaCentrada } from '@/components/km/Pantalla'
 import { ReglasGrupoForm } from '@/components/GrupoAjustesSheet'
 import { useUsuarioId } from '@/context/SesionContext'
+import { LARGO_CODIGO, codigoCompleto, escribirCodigo } from '@/lib/codigo'
 import { crearGrupo, unirseConCodigo } from '@/lib/datos'
 
 function Cabecera({ titulo, children }) {
@@ -48,16 +49,19 @@ function UnirseGrupo({ onBack }) {
     const [error, setError] = useState('')
     const refs = useRef([])
 
-    function setDigit(i, val) {
-        const chars = codigo.padEnd(6, ' ').split('')
-        chars[i] = val.slice(-1).toUpperCase()
-        const next = chars.join('').replace(/\s+$/, '')
-        setCodigo(next)
-        if (val && i < 5) refs.current[i + 1]?.focus()
+    function escribir(i, texto, pegado) {
+        const siguiente = escribirCodigo(codigo, i, texto, pegado)
+        setCodigo(siguiente.codigo)
+        refs.current[siguiente.foco]?.focus()
+    }
+
+    function handlePaste(i, e) {
+        e.preventDefault()
+        escribir(i, e.clipboardData.getData('text'), true)
     }
 
     function handleKeyDown(i, e) {
-        if (e.key === 'Backspace' && !codigo[i] && i > 0) refs.current[i - 1]?.focus()
+        if (e.key === 'Backspace' && !codigo[i]?.trim() && i > 0) refs.current[i - 1]?.focus()
     }
 
     async function handleUnirse(e) {
@@ -76,23 +80,26 @@ function UnirseGrupo({ onBack }) {
     return (
         <>
             <BotonAtras onClick={onBack} />
-            <Cabecera titulo="Tu código">Pídeselo a alguien del grupo. Tus actividades contarán desde hoy.</Cabecera>
+            <Cabecera titulo="Tu código">Pídeselo a alguien del grupo. Tus actividades contarán desde hoy o, si ya estuviste en el grupo, desde que entraste la primera vez.</Cabecera>
             <form onSubmit={handleUnirse} className="flex flex-col gap-4">
                 <div className="flex gap-2">
-                    {Array.from({ length: 6 }).map((_, i) => (
+                    {Array.from({ length: LARGO_CODIGO }).map((_, i) => (
                         <input
                             key={i}
                             ref={el => (refs.current[i] = el)}
-                            value={codigo[i] || ''}
-                            onChange={e => setDigit(i, e.target.value)}
+                            value={codigo[i]?.trim() || ''}
+                            onChange={e => escribir(i, e.target.value)}
+                            onPaste={e => handlePaste(i, e)}
                             onKeyDown={e => handleKeyDown(i, e)}
-                            maxLength={1}
+                            aria-label={`Carácter ${i + 1} del código`}
+                            autoComplete="off"
+                            autoCapitalize="characters"
                             className="h-[52px] min-w-0 flex-1 rounded-xl border border-k-sep bg-k-surface text-center text-[22px] font-semibold tabular-nums text-k-text outline-none focus:border-k-accent"
                         />
                     ))}
                 </div>
                 {error && <p className="text-[13px] text-k-danger">{error}</p>}
-                <Button type="submit" size="lg" disabled={loading || codigo.length < 6} className="justify-start">
+                <Button type="submit" size="lg" disabled={loading || !codigoCompleto(codigo)} className="justify-start">
                     {loading ? 'Buscando…' : 'Unirme'}
                 </Button>
             </form>
