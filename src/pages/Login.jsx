@@ -11,7 +11,7 @@ import { CajaCampos, Filete } from '@/components/km/Card'
 import { PantallaCentrada } from '@/components/km/Pantalla'
 
 // Dirección en la que está publicada la app, con su carpeta si la tiene (en
-// GitHub Pages, /kmreto/). A ella vuelven los enlaces del correo y Google.
+// GitHub Pages, /kmreto/). A ella vuelven los enlaces del correo.
 const URL_APP = window.location.origin + import.meta.env.BASE_URL
 
 export default function Login() {
@@ -59,12 +59,14 @@ export default function Login() {
     setError('')
   }
 
-  async function handleGoogle() {
-    await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: URL_APP }
-    })
-  }
+  // Entrar con Google, oculto hasta configurar el proveedor en Supabase
+  // (activar también el botón de más abajo):
+  // async function handleGoogle() {
+  //   await supabase.auth.signInWithOAuth({
+  //     provider: 'google',
+  //     options: { redirectTo: URL_APP }
+  //   })
+  // }
 
   return (
     <PantallaCentrada>
@@ -114,6 +116,7 @@ export default function Login() {
             <Button type="submit" size="lg" disabled={loading} className="mt-1 justify-start">
               {loading ? 'Entrando…' : 'Entrar'}
             </Button>
+            {/* Botón de Google, oculto de momento (activar también handleGoogle):
             <Button type="button" variant="outline" size="lg" onClick={handleGoogle} className="justify-start gap-2.5 font-medium">
               <svg width="17" height="17" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -123,6 +126,7 @@ export default function Login() {
               </svg>
               Continuar con Google
             </Button>
+            */}
           </form>
 
           <p className="mt-6 text-[13px] text-k-text2">

@@ -47,6 +47,11 @@ it('el registro entra directamente si no hay que confirmar', async () => {
   expect(await screen.findByText('nuevo grupo')).toBeTruthy()
 })
 
+it('el login no ofrece Google mientras no esté configurado', () => {
+  abrir(<Login />)
+  expect(screen.queryByText(/Google/)).toBe(null)
+})
+
 it('el login distingue un email sin confirmar', async () => {
   auth.signInWithPassword.mockResolvedValue({ error: { code: 'email_not_confirmed' } })
   abrir(<Login />)
