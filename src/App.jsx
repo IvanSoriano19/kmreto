@@ -11,6 +11,7 @@ import NuevoGrupo from './pages/NuevoGrupo'
 import Historial from './pages/Historial'
 import Perfil from './pages/Perfil'
 import RestablecerContrasena from './pages/RestablecerContrasena'
+import BarraSuperior from './components/BarraSuperior'
 import DesktopSidebar from './components/DesktopSidebar'
 import NavBar from './components/NavBar'
 import NuevaActividadSheet from './components/NuevaActividadSheet'
@@ -56,10 +57,11 @@ function RutasPrivadas() {
   )
 }
 
-// Pantallas con la barra de pestañas de móvil.
+// Pantallas con la barra superior y la de pestañas de móvil.
 function ConPestanas() {
   return (
     <>
+      <BarraSuperior />
       <Outlet />
       <NavBar />
     </>

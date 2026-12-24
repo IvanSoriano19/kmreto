@@ -1,7 +1,4 @@
-import { Plus } from 'lucide-react'
-import { useAppUI } from '@/context/AppUIContext'
 import { usePestanas } from '@/components/navegacion'
-import { Button } from '@/components/ui/button'
 import { LogoIcono } from '@/components/brand/Logo'
 import { NOMBRE_APP } from '@/lib/marca'
 import { cn } from '@/lib/utils'
@@ -9,7 +6,6 @@ import { cn } from '@/lib/utils'
 // Mismos destinos que la barra de pestañas móvil, en una navegación lateral
 // fija para pantallas de escritorio.
 export default function DesktopSidebar() {
-  const { openSheet } = useAppUI()
   const pestanas = usePestanas()
 
   return (
@@ -17,14 +13,6 @@ export default function DesktopSidebar() {
       <div className="flex items-center gap-2.5 border-b border-k-sep px-5 py-5">
         <LogoIcono className="h-9 w-9" />
         <span className="text-[15px] font-bold tracking-[-0.02em] text-k-brand-ink">{NOMBRE_APP}</span>
-      </div>
-
-      {/* Arriba, para que se vea siempre: abajo la pueden tapar las barras del navegador */}
-      <div className="px-3 pt-4">
-        <Button onClick={openSheet} className="w-full justify-center gap-2 px-3">
-          <Plus className="h-5 w-5" strokeWidth={2.4} />
-          Añadir actividad
-        </Button>
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4">
