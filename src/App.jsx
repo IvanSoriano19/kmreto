@@ -15,6 +15,7 @@ import BarraSuperior from './components/BarraSuperior'
 import DesktopSidebar from './components/DesktopSidebar'
 import NavBar from './components/NavBar'
 import NuevaActividadSheet from './components/NuevaActividadSheet'
+import ScrollArriba from './components/ScrollArriba'
 import Toast from './components/Toast'
 import { PantallaCargando } from './components/km/Pantalla'
 
@@ -119,6 +120,7 @@ export default function App() {
       <AppUIProvider>
         <div className="flex flex-1 flex-col bg-k-bg">
           <BrowserRouter basename={import.meta.env.BASE_URL}>
+            <ScrollArriba />
             <div className="flex min-h-screen flex-1">
               <Rutas />
             </div>

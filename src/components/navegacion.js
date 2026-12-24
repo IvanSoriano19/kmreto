@@ -16,6 +16,7 @@ export function usePestanas() {
   return PESTANAS.map(p => ({
     ...p,
     activa: p.path === '/' ? pathname === '/' : pathname.startsWith(p.path),
-    abrir: () => navigate(p.path),
+    // Tocar la pestaña en la que ya se está solo sube arriba del todo.
+    abrir: () => navigate(p.path, { replace: pathname === p.path }),
   }))
 }
