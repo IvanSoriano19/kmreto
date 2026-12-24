@@ -21,14 +21,18 @@ const SheetOverlay = forwardRef(({ className, ...props }, ref) => (
 SheetOverlay.displayName = DialogPrimitive.Overlay.displayName
 
 // Hoja modal que sube desde abajo — misma forma que "Nueva actividad" en el boceto:
-// esquinas superiores de 26px, tirador central, hasta el 92% de la pantalla.
-const SheetContent = forwardRef(({ className, children, ...props }, ref) => (
+// esquinas superiores de 26px, tirador central. Ocupa como mucho lo que deja
+// libre el teclado (ver lib/teclado.js). Todas contienen formularios, así que
+// tocar fuera solo esconde el teclado: para cerrar y perder lo escrito, la X.
+const SheetContent = forwardRef(({ className, style, children, ...props }, ref) => (
   <SheetPortal>
     <SheetOverlay />
     <DialogPrimitive.Content
       ref={ref}
+      onInteractOutside={e => { e.preventDefault(); document.activeElement?.blur() }}
+      style={{ bottom: 'var(--tapado-abajo, 0px)', maxHeight: 'calc(var(--alto-visible, 92vh) - 12px)', ...style }}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92vh] w-full max-w-2xl flex-col overflow-y-auto rounded-t-[26px] bg-k-bg shadow-[0_-1px_0_var(--k-sep)] focus:outline-none',
+        'fixed inset-x-0 z-50 mx-auto flex w-full max-w-2xl flex-col overflow-y-auto overscroll-contain rounded-t-[26px] bg-k-bg shadow-[0_-1px_0_var(--k-sep)] focus:outline-none',
         'data-[state=open]:animate-sheet-up data-[state=closed]:animate-sheet-down',
         className
       )}
@@ -45,7 +49,7 @@ SheetContent.displayName = DialogPrimitive.Content.displayName
 
 function SheetHeader({ className, children, ...props }) {
   return (
-    <div className={cn('flex items-center justify-between px-5 pb-2 pt-3.5', className)} {...props}>
+    <div className={cn('sticky top-0 z-10 flex flex-none items-center justify-between bg-k-bg px-5 pb-2 pt-3', className)} {...props}>
       {children}
     </div>
   )
@@ -64,12 +68,12 @@ function SheetCloseButton({ className, ...props }) {
   return (
     <DialogPrimitive.Close
       className={cn(
-        'flex h-[30px] w-[30px] flex-none items-center justify-center rounded-full bg-k-fill text-k-text2',
+        'flex h-10 w-10 flex-none items-center justify-center rounded-full bg-k-fill text-k-text2',
         className
       )}
       {...props}
     >
-      <X className="h-[15px] w-[15px]" strokeWidth={2.2} />
+      <X className="h-[18px] w-[18px]" strokeWidth={2.2} />
       <span className="sr-only">Cerrar</span>
     </DialogPrimitive.Close>
   )

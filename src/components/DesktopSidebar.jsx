@@ -13,13 +13,21 @@ export default function DesktopSidebar() {
   const pestanas = usePestanas()
 
   return (
-    <aside className="fixed left-0 top-0 z-50 hidden h-screen w-56 flex-col border-r border-k-sep bg-k-surface md:flex">
+    <aside className="fixed left-0 top-0 z-50 hidden h-dvh w-56 flex-col border-r border-k-sep bg-k-surface md:flex">
       <div className="flex items-center gap-2.5 border-b border-k-sep px-5 py-5">
         <LogoIcono className="h-9 w-9" />
         <span className="text-[15px] font-bold tracking-[-0.02em] text-k-brand-ink">{NOMBRE_APP}</span>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1 px-3 py-4">
+      {/* Arriba, para que se vea siempre: abajo la pueden tapar las barras del navegador */}
+      <div className="px-3 pt-4">
+        <Button onClick={openSheet} className="w-full justify-center gap-2 px-3">
+          <Plus className="h-5 w-5" strokeWidth={2.4} />
+          Añadir actividad
+        </Button>
+      </div>
+
+      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4">
         {pestanas.map(({ path, icon: Icon, label, activa, abrir }) => (
           <button
             key={path}
@@ -34,13 +42,6 @@ export default function DesktopSidebar() {
           </button>
         ))}
       </nav>
-
-      <div className="px-3 pb-6">
-        <Button onClick={openSheet} className="w-full justify-center gap-1.5">
-          <Plus className="h-4 w-4" strokeWidth={2.4} />
-          Añadir actividad
-        </Button>
-      </div>
     </aside>
   )
 }

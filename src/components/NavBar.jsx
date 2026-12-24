@@ -4,7 +4,7 @@ import { usePestanas } from '@/components/navegacion'
 import { cn } from '@/lib/utils'
 
 // Barra de pestañas de móvil — fondo con blur, 4 destinos y un botón + central
-// que abre la hoja modal de "Nueva actividad" en vez de navegar a una pantalla.
+// que abre la hoja modal de "Añadir actividad" en vez de navegar a una pantalla.
 export default function NavBar() {
   const { openSheet } = useAppUI()
   const pestanas = usePestanas()
@@ -18,10 +18,13 @@ export default function NavBar() {
       {pestanas.slice(0, mitad).map(p => <Pestana key={p.path} {...p} />)}
       <button
         onClick={openSheet}
-        aria-label="Nueva actividad"
-        className="mx-0.5 mb-0.5 flex h-[50px] w-[50px] flex-none items-center justify-center rounded-full bg-k-accent shadow-[0_6px_16px_rgba(15,59,46,.28)]"
+        aria-label="Añadir actividad"
+        className="-mt-6 flex flex-1 flex-col items-center gap-[3px] pb-1 text-[11px] font-semibold text-k-accent-ink"
       >
-        <Plus className="h-[26px] w-[26px] text-k-accent-foreground" strokeWidth={2.2} />
+        <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full bg-k-accent shadow-[0_6px_16px_rgba(15,59,46,.28)]">
+          <Plus className="h-7 w-7 text-k-accent-foreground" strokeWidth={2.4} />
+        </span>
+        Añadir
       </button>
       {pestanas.slice(mitad).map(p => <Pestana key={p.path} {...p} />)}
     </nav>
@@ -33,7 +36,7 @@ function Pestana({ icon: Icon, label, activa, abrir }) {
     <button
       onClick={abrir}
       className={cn(
-        'flex flex-1 flex-col items-center gap-[3px] px-0.5 py-1 text-[10px] font-medium',
+        'flex flex-1 flex-col items-center gap-[3px] px-0.5 py-1 text-[11px] font-medium',
         activa ? 'font-semibold text-k-accent-ink' : 'text-k-text3'
       )}
     >

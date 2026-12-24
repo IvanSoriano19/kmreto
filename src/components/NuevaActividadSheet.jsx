@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Camera, X } from 'lucide-react'
 import { useAppUI } from '@/context/AppUIContext'
 import { useUsuarioId } from '@/context/SesionContext'
@@ -11,6 +11,7 @@ import { DEPORTES } from '@/lib/actividades'
 import { guardarActividad, useMisGrupos } from '@/lib/datos'
 import { desdeISO, hoyISO } from '@/lib/fechas'
 import { cuentaEnGrupo } from '@/lib/grupos'
+import { sinTecladoEnPantalla } from '@/lib/teclado'
 import { cn } from '@/lib/utils'
 
 const ATAJOS = ['5', '10', '21,1', '42,2']
@@ -33,6 +34,7 @@ export default function NuevaActividadSheet() {
   const [foto, setFoto] = useState(null)
   const [fotoPreview, setFotoPreview] = useState(null)
   const [loading, setLoading] = useState(false)
+  const distRef = useRef(null)
   // Mis grupos y sus reglas, para avisar de en cuáles va a contar. Suelen
   // estar ya en caché porque los usa Inicio.
   const { datos: misGrupos } = useMisGrupos(sheetOpen ? yo : null)
@@ -82,35 +84,45 @@ export default function NuevaActividadSheet() {
     showToast(`Actividad guardada · ${String(dist).trim()} km`)
   }
 
+  // En móvil y tablet no se abre el teclado solo: taparía media hoja.
+  function handleOpenAutoFocus(e) {
+    e.preventDefault()
+    if (sinTecladoEnPantalla()) distRef.current?.focus()
+    else e.currentTarget.focus()
+  }
+
   return (
     <Sheet open={sheetOpen} onOpenChange={handleClose}>
-      <SheetContent>
+      <SheetContent aria-describedby={undefined} onOpenAutoFocus={handleOpenAutoFocus} className="scroll-pb-28 scroll-pt-16 md:max-w-4xl">
         <SheetHeader>
-          <SheetTitle>Nueva actividad</SheetTitle>
+          <SheetTitle>Añadir actividad</SheetTitle>
           <SheetCloseButton />
         </SheetHeader>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-6 px-5 pb-9 pt-1">
+        <form onSubmit={handleSubmit} className="flex flex-col">
+          {/* En horizontal, dos columnas: distancia y datos a la izquierda, deporte a la derecha */}
+          <div className="flex flex-col gap-6 px-5 pb-5 pt-1 md:grid md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 md:gap-y-4">
           {/* Distancia */}
           <div className="flex flex-col gap-2.5">
-            <div className="flex items-baseline justify-center gap-1.5">
+            <label className="flex cursor-text items-baseline justify-center gap-1.5 rounded-lg border border-k-sep bg-k-surface px-4 py-1 focus-within:border-k-accent">
               <input
+                ref={distRef}
+                aria-label="Distancia en kilómetros"
                 value={dist}
                 onChange={e => setDist(e.target.value)}
                 placeholder="0,0"
                 inputMode="decimal"
-                autoFocus
-                className="w-[150px] bg-transparent text-right text-[62px] font-semibold tracking-[-0.04em] text-k-text outline-none tabular-nums placeholder:text-k-text3"
+                className="w-[150px] bg-transparent text-right text-[56px] font-semibold leading-tight tracking-[-0.04em] text-k-text outline-none tabular-nums placeholder:text-k-text3"
               />
               <span className="text-[22px] text-k-text2">km</span>
-            </div>
+            </label>
             <div className="flex flex-wrap justify-center gap-2">
               {ATAJOS.map(q => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => setDist(q)}
-                  className="whitespace-nowrap rounded-full border border-k-sep px-3.5 py-1.5 text-[13px] tabular-nums text-k-text"
+                  className="whitespace-nowrap rounded-full border border-k-sep bg-k-surface px-3.5 py-2 text-[14px] tabular-nums text-k-text"
                 >
                   {q} km
                 </button>
@@ -119,7 +131,7 @@ export default function NuevaActividadSheet() {
           </div>
 
           {/* Deporte */}
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-2.5 md:col-start-2 md:row-span-2 md:row-start-1">
             <p className="text-[13px] font-semibold text-k-text2">Deporte</p>
             <div className="grid grid-cols-3 gap-2">
               {DEPORTES.map(d => {
@@ -134,7 +146,7 @@ export default function NuevaActividadSheet() {
                       'flex flex-col items-center gap-1.5 rounded-2xl border py-3.5 text-[13px] font-medium transition-colors',
                       active
                         ? 'border-k-accent bg-k-accent-soft text-k-accent-ink'
-                        : 'border-k-sep bg-transparent text-k-text'
+                        : 'border-k-sep bg-k-surface text-k-text'
                     )}
                   >
                     <Icon className="h-[26px] w-[26px] text-k-accent-ink" />
@@ -146,7 +158,7 @@ export default function NuevaActividadSheet() {
           </div>
 
           {/* Fecha · nota · foto */}
-          <CajaCampos>
+          <CajaCampos className="md:col-start-1 md:self-start">
             <label className="flex items-center justify-between px-4 py-3.5">
               <span className="text-[15px] text-k-text">Fecha</span>
               <span className="relative text-[15px] text-k-text2">
@@ -184,12 +196,15 @@ export default function NuevaActividadSheet() {
               </label>
             )}
           </CajaCampos>
+          </div>
 
-          <Button type="submit" size="lg" disabled={!distOk || loading} variant={distOk ? 'default' : 'secondary'} className="justify-start text-left disabled:opacity-100">
-            {loading ? 'Guardando…' : distOk ? `Guardar ${dist} km de ${deporte.toLowerCase()}` : 'Guardar'}
+          {/* Siempre a la vista, también con el teclado abierto */}
+          <div className="sticky bottom-0 flex flex-col gap-2 border-t border-k-sep bg-k-bg px-5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-3 md:flex-row md:items-center md:gap-4">
+          <Button type="submit" size="lg" disabled={!distOk || loading} className="flex-none md:min-w-[300px]">
+            {loading ? 'Guardando…' : distOk ? `Guardar ${dist} km de ${deporte.toLowerCase()}` : 'Pon los km para guardar'}
           </Button>
           {misGrupos && (
-            <p className="-mt-3 text-[13px] leading-snug text-k-text2">
+            <p className="text-[13px] leading-snug text-k-text2">
               {misGrupos.length === 0
                 ? 'Cuenta en tu total personal. Aún no estás en ningún grupo.'
                 : cuentaEn.length === 0
@@ -197,6 +212,7 @@ export default function NuevaActividadSheet() {
                   : <>Cuenta en tu total y en <span className="font-medium text-k-text">{cuentaEn.join(', ')}</span>.</>}
             </p>
           )}
+          </div>
         </form>
       </SheetContent>
     </Sheet>

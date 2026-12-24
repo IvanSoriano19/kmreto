@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Plus } from 'lucide-react'
 import { Card } from '@/components/km/Card'
 import { ScreenHeader } from '@/components/km/ScreenHeader'
 import { Segmented } from '@/components/km/Segmented'
@@ -9,6 +10,7 @@ import { Pantalla, PantallaCargando } from '@/components/km/Pantalla'
 import { TarjetaProgreso } from '@/components/km/TarjetaProgreso'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { useAppUI } from '@/context/AppUIContext'
 import { useUsuarioId } from '@/context/SesionContext'
 import { sinDatos } from '@/lib/cache'
 import { useActividades, useMisGrupos, usePerfil } from '@/lib/datos'
@@ -21,6 +23,7 @@ const RANGOS = [{ value: 'semana', label: 'Semana' }, { value: 'mes', label: 'Me
 // frente a mi meta anual personal. Debajo, mi progreso en cada grupo.
 export default function Inicio() {
     const navigate = useNavigate()
+    const { openSheet } = useAppUI()
     const yo = useUsuarioId()
     const perfil = usePerfil(yo)
     const actividades = useActividades(yo)
@@ -65,6 +68,12 @@ export default function Inicio() {
                     <>Te quedan <span className="font-medium text-k-text">{kmFaltan.toFixed(1)} km</span> para tus {meta} del año.</>
                 ) : '¡Has cumplido tu meta del año! 🎉'}
             </TarjetaProgreso>
+
+            {/* En pantallas grandes ya está arriba en la barra lateral */}
+            <Button size="lg" onClick={openSheet} className="md:hidden">
+                <Plus className="h-5 w-5" strokeWidth={2.4} />
+                Añadir actividad
+            </Button>
 
             {/* Mi actividad */}
             <Card className="flex flex-col gap-3.5">
