@@ -3,7 +3,7 @@ import { useAppUI } from '@/context/AppUIContext'
 import { usePestanas } from '@/components/navegacion'
 import { cn } from '@/lib/utils'
 
-// Barra de pestañas de móvil — fondo con blur, 4 destinos y un botón + central
+// Barra de pestañas de móvil — 4 destinos y un botón + central
 // que abre la hoja modal de "Añadir actividad" en vez de navegar a una pantalla.
 export default function NavBar() {
   const { openSheet } = useAppUI()
@@ -12,8 +12,8 @@ export default function NavBar() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 flex items-end justify-around border-t border-k-sep bg-k-nav px-1.5 pt-2 backdrop-blur-xl md:hidden"
-      style={{ paddingBottom: 'calc(1.6rem + env(safe-area-inset-bottom, 0px))' }}
+      className="z-40 flex flex-none items-end justify-around border-t border-k-sep bg-k-nav px-1.5 pt-2 md:hidden"
+      style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}
     >
       {pestanas.slice(0, mitad).map(p => <Pestana key={p.path} {...p} />)}
       <button

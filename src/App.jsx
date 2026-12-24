@@ -12,10 +12,10 @@ import Historial from './pages/Historial'
 import Perfil from './pages/Perfil'
 import RestablecerContrasena from './pages/RestablecerContrasena'
 import BarraSuperior from './components/BarraSuperior'
+import Desplazable from './components/Desplazable'
 import DesktopSidebar from './components/DesktopSidebar'
 import NavBar from './components/NavBar'
 import NuevaActividadSheet from './components/NuevaActividadSheet'
-import ScrollArriba from './components/ScrollArriba'
 import Toast from './components/Toast'
 import { PantallaCargando } from './components/km/Pantalla'
 
@@ -41,20 +41,21 @@ function RutaRecuperacion() {
 
 // La app: sesión normal. Una sesión de recuperación no entra hasta que se
 // elige la nueva contraseña. La barra lateral y la hoja de nueva actividad
-// viven aquí para que nunca aparezcan fuera de la app.
+// viven aquí para que nunca aparezcan fuera de la app. Ocupa la ventana justa y
+// solo se desliza la zona central (ver Desplazable), como en una app nativa.
 function RutasPrivadas() {
   const session = useSesion()
   const recuperando = useRecuperacion()
   if (!session) return <Navigate to="/login" replace />
   if (recuperando) return <Navigate to="/restablecer-contrasena" replace />
   return (
-    <>
+    <div className="fixed inset-0 bg-k-bg">
       <DesktopSidebar />
-      <main className="flex min-w-0 flex-1 flex-col md:ml-56">
+      <main className="flex h-full min-w-0 flex-col md:ml-56">
         <Outlet />
       </main>
       <NuevaActividadSheet />
-    </>
+    </div>
   )
 }
 
@@ -63,7 +64,7 @@ function ConPestanas() {
   return (
     <>
       <BarraSuperior />
-      <Outlet />
+      <Desplazable><Outlet /></Desplazable>
       <NavBar />
     </>
   )
@@ -101,7 +102,7 @@ function Rutas() {
           <Route path="/historial/:userId?" element={<Historial />} />
           <Route path="/perfil"             element={<Perfil />} />
         </Route>
-        <Route path="/grupos/nuevo"       element={<NuevoGrupo />} />
+        <Route path="/grupos/nuevo"       element={<Desplazable><NuevoGrupo /></Desplazable>} />
         {/* Direcciones antiguas */}
         <Route path="/ranking"            element={<Navigate to="/grupos" replace />} />
         <Route path="/onboarding"         element={<Navigate to="/grupos/nuevo" replace />} />
@@ -120,8 +121,7 @@ export default function App() {
       <AppUIProvider>
         <div className="flex flex-1 flex-col bg-k-bg">
           <BrowserRouter basename={import.meta.env.BASE_URL}>
-            <ScrollArriba />
-            <div className="flex min-h-screen flex-1">
+            <div className="flex min-h-dvh flex-1">
               <Rutas />
             </div>
           </BrowserRouter>
