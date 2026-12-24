@@ -10,6 +10,10 @@ import { BotonAtras } from '@/components/km/BotonAtras'
 import { CajaCampos, Filete } from '@/components/km/Card'
 import { PantallaCentrada } from '@/components/km/Pantalla'
 
+// Dirección en la que está publicada la app, con su carpeta si la tiene (en
+// GitHub Pages, /kmreto/). A ella vuelven los enlaces del correo y Google.
+const URL_APP = window.location.origin + import.meta.env.BASE_URL
+
 export default function Login() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
@@ -42,7 +46,7 @@ export default function Login() {
     setLoading(true)
     setError('')
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/restablecer-contrasena`
+      redirectTo: `${URL_APP}restablecer-contrasena`
     })
     setLoading(false)
     if (error) { setError('No se ha podido enviar el enlace. Inténtalo de nuevo en unos minutos.'); return }
@@ -58,7 +62,7 @@ export default function Login() {
   async function handleGoogle() {
     await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: window.location.origin }
+      options: { redirectTo: URL_APP }
     })
   }
 

@@ -116,7 +116,7 @@ export default function App() {
     <SesionProvider>
       <AppUIProvider>
         <div className="flex flex-1 flex-col bg-k-bg">
-          <BrowserRouter>
+          <BrowserRouter basename={import.meta.env.BASE_URL}>
             <div className="flex min-h-screen flex-1">
               <Rutas />
             </div>
