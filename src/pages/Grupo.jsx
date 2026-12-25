@@ -101,7 +101,7 @@ export default function Grupo() {
                     <>
                         <BarraProgreso pct={pctGrupo} className="h-[6px] bg-k-surface" />
                         <p className="text-[13px] text-k-text2">
-                            {pctGrupo >= 100 ? '¡Meta conjunta conseguida! 🎉' : `${pctGrupo}% de la meta conjunta · ${ranking.length} personas`}
+                            {pctGrupo >= 100 ? '¡Meta conjunta conseguida! 🎉' : `${pctGrupo}% de la meta conjunta · ${ranking.length} ${ranking.length === 1 ? 'persona' : 'personas'}`}
                         </p>
                     </>
                 )}

@@ -37,7 +37,7 @@ export default function Perfil() {
 
             <StatRow stats={[
                 { value: sumaKm(acts).toFixed(1), label: 'km totales' },
-                { value: acts.length, label: 'actividades' },
+                { value: acts.length, label: acts.length === 1 ? 'actividad' : 'actividades' },
                 { value: deporteMasFrecuente(acts) || '—', label: 'más frecuente' },
             ]} />
 

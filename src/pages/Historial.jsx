@@ -61,7 +61,7 @@ export default function Historial() {
       <div className="flex flex-col gap-1 px-4 md:px-6">
         {!esMio && <BotonAtras onClick={() => navigate(-1)} />}
         <ScreenHeader
-          kicker={`${acts.length} actividades · ${sumaKm(acts).toFixed(1)} km${grupo.datos ? ` en ${grupo.datos.reto.nombre}` : ''}`}
+          kicker={`${acts.length} ${acts.length === 1 ? 'actividad' : 'actividades'} · ${sumaKm(acts).toFixed(1)} km${grupo.datos ? ` en ${grupo.datos.reto.nombre}` : ''}`}
           title={esMio ? 'Historial' : nombre}
         />
       </div>
