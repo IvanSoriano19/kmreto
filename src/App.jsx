@@ -50,7 +50,7 @@ function RutasPrivadas() {
   return (
     <div className="fixed inset-0 bg-k-bg">
       <DesktopSidebar />
-      <main className="flex h-full min-w-0 flex-col pt-[var(--hueco-arriba)] md:ml-56">
+      <main className="flex h-full min-w-0 flex-col pt-[var(--hueco-arriba)] lateral:ml-56">
         <Outlet />
       </main>
       <NuevaActividadSheet />
@@ -58,7 +58,7 @@ function RutasPrivadas() {
   )
 }
 
-// Pantallas con la barra de pestañas de móvil.
+// Pantallas con la barra de pestañas de móvil y tablet en vertical.
 function ConPestanas() {
   return (
     <>

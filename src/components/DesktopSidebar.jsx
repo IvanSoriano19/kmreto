@@ -7,13 +7,13 @@ import { NOMBRE_APP } from '@/lib/marca'
 import { cn } from '@/lib/utils'
 
 // Mismos destinos que la barra de pestañas móvil, en una navegación lateral
-// fija para pantallas de escritorio.
+// fija para tablet en horizontal y ordenador (ver `lateral` en tailwind.config.js).
 export default function DesktopSidebar() {
   const { openSheet } = useAppUI()
   const pestanas = usePestanas()
 
   return (
-    <aside className="absolute inset-y-0 left-0 z-50 hidden w-56 flex-col border-r border-k-sep bg-k-surface pt-[var(--hueco-arriba)] md:flex">
+    <aside className="absolute inset-y-0 left-0 z-50 hidden w-56 flex-col border-r border-k-sep bg-k-surface pt-[var(--hueco-arriba)] lateral:flex">
       <div className="flex h-16 flex-none items-center gap-2.5 px-5">
         <LogoIcono className="h-9 w-9" />
         <span className="text-[15px] font-bold tracking-[-0.02em] text-k-brand-ink">{NOMBRE_APP}</span>
