@@ -51,7 +51,7 @@ function RutasPrivadas() {
   return (
     <div className="fixed inset-0 bg-k-bg">
       <DesktopSidebar />
-      <main className="flex h-full min-w-0 flex-col pt-[env(safe-area-inset-top,0px)] md:ml-56">
+      <main className="flex h-full min-w-0 flex-col pt-[var(--hueco-arriba)] md:ml-56">
         <Outlet />
       </main>
       <NuevaActividadSheet />

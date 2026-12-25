@@ -48,6 +48,15 @@
   --k-brand-ink: #FAF9F6;
 }
 
+/* Hueco superior que tapa el sistema: la zona segura y, con la app instalada en
+   iOS, el difuminado de debajo de la hora (ver lib/instalada.js) */
+:root {
+  --hueco-arriba: env(safe-area-inset-top, 0px);
+}
+:root.instalada-ios {
+  --hueco-arriba: calc(env(safe-area-inset-top, 0px) + 32px);
+}
+
 /* Fondo base: evita áreas negras fuera del contenedor en cualquier tamaño */
 html {
   background-color: var(--k-bg);

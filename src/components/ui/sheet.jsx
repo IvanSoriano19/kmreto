@@ -30,7 +30,7 @@ const SheetContent = forwardRef(({ className, style, children, ...props }, ref) 
     <DialogPrimitive.Content
       ref={ref}
       onInteractOutside={e => { e.preventDefault(); document.activeElement?.blur() }}
-      style={{ bottom: 'var(--tapado-abajo, 0px)', maxHeight: 'calc(var(--alto-visible, 92vh) - 12px)', ...style }}
+      style={{ bottom: 'var(--tapado-abajo, 0px)', maxHeight: 'calc(var(--alto-visible, 92vh) - 12px - var(--hueco-arriba))', ...style }}
       className={cn(
         'fixed inset-x-0 z-50 mx-auto flex w-full max-w-2xl flex-col overflow-y-auto overscroll-contain rounded-t-[26px] bg-k-bg shadow-[0_-1px_0_var(--k-sep)] focus:outline-none',
         'data-[state=open]:animate-sheet-up data-[state=closed]:animate-sheet-down',
