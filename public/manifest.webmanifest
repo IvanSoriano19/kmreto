@@ -3,7 +3,10 @@
   "short_name": "Destino Diario",
   "description": "Los kilómetros de tu grupo, en un solo sitio.",
   "lang": "es",
+  "id": "./",
   "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
   "theme_color": "#0F3B2E",
   "background_color": "#0F3B2E",
   "icons": [
