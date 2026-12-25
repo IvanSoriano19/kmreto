@@ -7,7 +7,7 @@ import { NOMBRE_APP } from '@/lib/marca'
 import { cn } from '@/lib/utils'
 
 // Mismos destinos que la barra de pestañas móvil, en una navegación lateral
-// fija para tablet en horizontal y ordenador (ver `lateral` en tailwind.config.js).
+// fija para ordenador (ver `lateral` en tailwind.config.js).
 export default function DesktopSidebar() {
   const { openSheet } = useAppUI()
   const pestanas = usePestanas()

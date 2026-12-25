@@ -58,7 +58,7 @@ function RutasPrivadas() {
   )
 }
 
-// Pantallas con la barra de pestañas de móvil y tablet en vertical.
+// Pantallas con la barra de pestañas de móvil y tablet.
 function ConPestanas() {
   return (
     <>

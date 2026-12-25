@@ -5,9 +5,9 @@ export default {
   theme: {
     extend: {
       screens: {
-        // Con menú lateral: tablet en horizontal y ordenador (ratón) en cualquier
-        // ventana ancha. El resto, móvil y tablet en vertical, con barra abajo.
-        lateral: { raw: '(min-width: 768px) and (orientation: landscape), (min-width: 768px) and (pointer: fine)' },
+        // Menú lateral solo en ordenador (ratón) con ventana ancha. Lo que se
+        // maneja con el dedo, móvil y tablet, lleva la barra abajo.
+        lateral: { raw: '(min-width: 768px) and (pointer: fine)' },
       },
       fontFamily: {
         sans: ['Sora', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'system-ui', '"Helvetica Neue"', 'Arial', 'sans-serif'],

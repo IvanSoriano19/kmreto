@@ -3,7 +3,7 @@ import { useAppUI } from '@/context/AppUIContext'
 import { usePestanas } from '@/components/navegacion'
 import { cn } from '@/lib/utils'
 
-// Barra de pestañas de móvil y tablet en vertical — 4 destinos y un botón + central
+// Barra de pestañas de móvil y tablet — 4 destinos y un botón + central
 // que abre la hoja modal de "Añadir actividad" en vez de navegar a una pantalla.
 export default function NavBar() {
   const { openSheet } = useAppUI()
