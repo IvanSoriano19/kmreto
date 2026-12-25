@@ -54,7 +54,7 @@
   --hueco-arriba: env(safe-area-inset-top, 0px);
 }
 :root.instalada-ios {
-  --hueco-arriba: calc(env(safe-area-inset-top, 0px) + 32px);
+  --hueco-arriba: calc(env(safe-area-inset-top, 0px) + 28px);
 }
 
 /* Fondo base: evita áreas negras fuera del contenedor en cualquier tamaño */

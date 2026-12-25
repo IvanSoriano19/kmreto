@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 export function Pantalla({ className, children }) {
   return (
     <div className="bg-k-bg transition-colors">
-      <div className={cn('flex flex-col gap-5 px-4 pb-10 pt-8 md:pt-5 md:mx-auto md:max-w-2xl md:px-6', className)}>
+      <div className={cn('flex flex-col gap-5 px-4 pb-10 pt-8 md:pt-3 md:mx-auto md:max-w-2xl md:px-6', className)}>
         {children}
       </div>
     </div>
