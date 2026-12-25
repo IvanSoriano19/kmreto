@@ -10,6 +10,7 @@ import { DEPORTE_ICONOS } from '@/components/icons'
 import { DEPORTES } from '@/lib/actividades'
 import { guardarActividad, useMisGrupos } from '@/lib/datos'
 import { desdeISO, hoyISO } from '@/lib/fechas'
+import { comprimirFoto } from '@/lib/fotos'
 import { cuentaEnGrupo } from '@/lib/grupos'
 import { sinTecladoEnPantalla } from '@/lib/teclado'
 import { cn } from '@/lib/utils'
@@ -17,12 +18,6 @@ import { cn } from '@/lib/utils'
 const ATAJOS = ['5', '10', '21,1', '42,2']
 
 const fechaLegible = iso => desdeISO(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
-
-// La librería de compresión solo se descarga la primera vez que se añade una foto.
-async function comprimirFoto(file) {
-  const { default: imageCompression } = await import('browser-image-compression')
-  return imageCompression(file, { maxSizeMB: 0.3, maxWidthOrHeight: 1200, useWebWorker: true })
-}
 
 export default function NuevaActividadSheet() {
   const { sheetOpen, closeSheet, showToast } = useAppUI()
@@ -33,6 +28,7 @@ export default function NuevaActividadSheet() {
   const [nota, setNota] = useState('')
   const [foto, setFoto] = useState(null)
   const [fotoPreview, setFotoPreview] = useState(null)
+  const [preparandoFoto, setPreparandoFoto] = useState(false)
   const [loading, setLoading] = useState(false)
   const distRef = useRef(null)
   // Mis grupos y sus reglas, para avisar de en cuáles va a contar. Suelen
@@ -55,24 +51,31 @@ export default function NuevaActividadSheet() {
   }
 
   function handleClose(open) {
-    if (!open && !loading) { closeSheet(); reset() }
+    if (!open && !loading && !preparandoFoto) { closeSheet(); reset() }
   }
 
   async function handleFoto(e) {
     const file = e.target.files[0]
     if (!file) return
-    const compressed = await comprimirFoto(file)
-    quitarFoto()
-    setFoto(compressed)
-    setFotoPreview(URL.createObjectURL(compressed))
+    setPreparandoFoto(true)
+    try {
+      const compressed = await comprimirFoto(file)
+      setFoto(compressed)
+      setFotoPreview(URL.createObjectURL(compressed))
+    } catch {
+      showToast('No se ha podido usar esa foto')
+    } finally {
+      setPreparandoFoto(false)
+    }
   }
 
   async function handleSubmit(e) {
     e.preventDefault()
     if (!distOk) { showToast('Introduce una distancia válida'); return }
     setLoading(true)
+    let resultado
     try {
-      await guardarActividad(yo, { deporte, distancia_km: km, fecha, nota: nota || null, foto })
+      resultado = await guardarActividad(yo, { deporte, distancia_km: km, fecha, nota: nota || null, foto })
     } catch {
       showToast('Error al guardar la actividad')
       return
@@ -81,7 +84,9 @@ export default function NuevaActividadSheet() {
     }
     closeSheet()
     reset()
-    showToast(`Actividad guardada · ${String(dist).trim()} km`)
+    showToast(resultado.fotoPerdida
+      ? 'Actividad guardada, pero la foto no se ha podido subir'
+      : `Actividad guardada · ${String(dist).trim()} km`)
   }
 
   // En móvil y tablet no se abre el teclado solo: taparía media hoja.
@@ -184,15 +189,15 @@ export default function NuevaActividadSheet() {
               <div className="flex items-center gap-3 px-4 py-3">
                 <img src={fotoPreview} alt="" className="h-10 w-10 flex-none rounded-lg object-cover" />
                 <span className="flex-1 truncate text-[14px] text-k-text2">Foto añadida</span>
-                <button type="button" onClick={quitarFoto} className="flex-none text-k-text3">
+                <button type="button" onClick={quitarFoto} aria-label="Quitar foto" className="-m-2 flex-none p-2 text-k-text3">
                   <X className="h-4 w-4" strokeWidth={2} />
                 </button>
               </div>
             ) : (
               <label className="flex cursor-pointer items-center gap-2.5 px-4 py-3.5">
                 <Camera className="h-5 w-5 text-k-accent-ink" strokeWidth={1.6} />
-                <span className="text-[15px] text-k-accent-ink">Añadir una foto</span>
-                <input type="file" accept="image/*" capture="environment" onChange={handleFoto} className="hidden" />
+                <span className="text-[15px] text-k-accent-ink">{preparandoFoto ? 'Preparando la foto…' : 'Añadir una foto'}</span>
+                <input type="file" accept="image/*" disabled={preparandoFoto} onChange={handleFoto} className="hidden" />
               </label>
             )}
           </CajaCampos>
@@ -200,7 +205,7 @@ export default function NuevaActividadSheet() {
 
           {/* Siempre a la vista, también con el teclado abierto */}
           <div className="sticky bottom-0 flex flex-col gap-2 border-t border-k-sep bg-k-bg px-5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-3 md:flex-row md:items-center md:gap-4">
-          <Button type="submit" size="lg" disabled={!distOk || loading} className="flex-none md:min-w-[300px]">
+          <Button type="submit" size="lg" disabled={!distOk || loading || preparandoFoto} className="flex-none md:min-w-[300px]">
             {loading ? 'Guardando…' : distOk ? `Guardar ${dist} km de ${deporte.toLowerCase()}` : 'Pon los km para guardar'}
           </Button>
           {misGrupos && (

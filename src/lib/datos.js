@@ -1,5 +1,6 @@
 import { supabase } from '@/SupabaseClient'
 import { actualizar, invalidar, useDatos } from './cache'
+import { borrarFoto, conFotos, subirFoto } from './fotos'
 import { clasificacion, generarCodigo } from './grupos'
 
 // Acceso a datos de la app: todas las consultas y escrituras a Supabase pasan
@@ -14,7 +15,7 @@ const clave = {
   actividadesEnGrupo: (grupoId, userId) => `grupo:${grupoId}:actividades:${userId}`,
 }
 
-const COLUMNAS_ACTIVIDAD = 'id, deporte, distancia_km, fecha, nota'
+const COLUMNAS_ACTIVIDAD = 'id, deporte, distancia_km, fecha, nota, foto_url'
 
 // Supabase devuelve los errores en vez de lanzarlos; así se pueden capturar.
 async function ejecutar(consulta) {
@@ -35,14 +36,14 @@ export function usePerfil(userId) {
 export function useActividades(userId) {
   return useDatos(userId && clave.actividades(userId), () =>
     ejecutar(supabase.from('actividades').select(COLUMNAS_ACTIVIDAD).eq('user_id', userId)
-      .order('fecha', { ascending: false }).order('created_at', { ascending: false })))
+      .order('fecha', { ascending: false }).order('created_at', { ascending: false })).then(conFotos))
 }
 
 // Solo las actividades de una persona que cuentan en un grupo.
 export function useActividadesEnGrupo(grupoId, userId) {
   return useDatos(grupoId && userId && clave.actividadesEnGrupo(grupoId, userId), () =>
     ejecutar(supabase.from('actividades_reto').select(COLUMNAS_ACTIVIDAD).eq('reto_id', grupoId).eq('user_id', userId)
-      .order('fecha', { ascending: false }).order('created_at', { ascending: false })))
+      .order('fecha', { ascending: false }).order('created_at', { ascending: false })).then(conFotos))
 }
 
 // Mis grupos, ordenados por nombre, con su progreso: mis km, km del grupo,
@@ -86,8 +87,8 @@ async function cargarGrupo(grupoId, userId) {
   const [reto, filas, ultimas] = await Promise.all([
     ejecutar(supabase.from('retos').select('*, reto_miembros (user_id, profiles (nombre))').eq('id', grupoId).maybeSingle()),
     ejecutar(supabase.from('km_por_miembro').select('reto_id, user_id, unido_el, km').eq('reto_id', grupoId)),
-    ejecutar(supabase.from('actividades_reto').select('id, user_id, deporte, distancia_km, created_at')
-      .eq('reto_id', grupoId).order('created_at', { ascending: false }).limit(5)),
+    ejecutar(supabase.from('actividades_reto').select('id, user_id, deporte, distancia_km, created_at, foto_url')
+      .eq('reto_id', grupoId).order('created_at', { ascending: false }).limit(5)).then(conFotos),
   ])
   if (!reto || !filas.some(f => f.user_id === userId)) return null
 
@@ -109,25 +110,26 @@ export async function actualizarPerfil(userId, cambios) {
   if ('nombre' in cambios) invalidar('grupo')
 }
 
+// La foto es opcional: si no se puede subir, la actividad se guarda sin ella y
+// `fotoPerdida` lo indica para poder avisar.
 export async function guardarActividad(userId, { foto, ...actividad }) {
   const foto_url = foto ? await subirFoto(userId, foto) : null
-  await ejecutar(supabase.from('actividades').insert({ ...actividad, user_id: userId, foto_url }))
+  try {
+    await ejecutar(supabase.from('actividades').insert({ ...actividad, user_id: userId, foto_url }))
+  } catch (error) {
+    if (foto_url) borrarFoto(foto_url)
+    throw error
+  }
   invalidar(clave.actividades(userId), 'misGrupos', 'grupo')
+  return { fotoPerdida: Boolean(foto && !foto_url) }
 }
 
-// La foto es opcional: si no se puede subir, la actividad se guarda sin ella.
-async function subirFoto(userId, foto) {
-  const bucket = supabase.storage.from('fotos-actividades')
-  const ruta = `${userId}/${Date.now()}.jpg`
-  const { error } = await bucket.upload(ruta, foto)
-  return error ? null : bucket.getPublicUrl(ruta).data.publicUrl
-}
-
-export async function eliminarActividad(userId, id) {
+export async function eliminarActividad(userId, { id, foto_url }) {
   // Desaparece de la lista al momento; si falla, se vuelve a cargar tal cual está.
   actualizar(clave.actividades(userId), acts => acts.filter(a => a.id !== id))
   try {
     await ejecutar(supabase.from('actividades').delete().eq('id', id))
+    if (foto_url) borrarFoto(foto_url)
   } catch (error) {
     invalidar(clave.actividades(userId))
     throw error

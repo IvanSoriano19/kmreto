@@ -6,6 +6,7 @@ import { BarraProgreso } from '@/components/km/BarraProgreso'
 import { BotonAtras } from '@/components/km/BotonAtras'
 import { Card, ListCard, Kicker } from '@/components/km/Card'
 import { ScreenHeader } from '@/components/km/ScreenHeader'
+import { FotoActividad } from '@/components/km/FotoActividad'
 import { ListRow } from '@/components/km/ListRow'
 import { Pantalla, PantallaCargando, PantallaCentrada } from '@/components/km/Pantalla'
 import { TarjetaProgreso } from '@/components/km/TarjetaProgreso'
@@ -175,6 +176,7 @@ export default function Grupo() {
                                 </div>
                                 <div className="text-xs text-k-text2">{tiempoRelativo(act.created_at)}</div>
                             </div>
+                            <FotoActividad url={act.foto} titulo={`${act.nombre} · ${act.deporte}`} />
                             <div className="flex-none text-sm font-semibold tabular-nums text-k-text">{Number(act.distancia_km).toFixed(1)} km</div>
                         </div>
                     ))}

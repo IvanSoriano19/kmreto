@@ -4,6 +4,7 @@ import { Trash2 } from 'lucide-react'
 import { BotonAtras } from '@/components/km/BotonAtras'
 import { ListCard } from '@/components/km/Card'
 import { Chip } from '@/components/km/Chip'
+import { FotoActividad } from '@/components/km/FotoActividad'
 import { Pantalla, PantallaCargando } from '@/components/km/Pantalla'
 import { ScreenHeader } from '@/components/km/ScreenHeader'
 import { IconDeporte } from '@/components/icons'
@@ -47,10 +48,10 @@ export default function Historial() {
   const filtradas = filtro === TODOS ? acts : acts.filter(a => a.deporte === filtro)
   const deportes = [TODOS, ...new Set(acts.map(a => a.deporte))]
 
-  async function handleEliminar(id) {
+  async function handleEliminar(act) {
     if (!window.confirm('¿Eliminar esta actividad?')) return
     try {
-      await eliminarActividad(yo, id)
+      await eliminarActividad(yo, act)
     } catch {
       showToast('No se ha podido eliminar la actividad')
     }
@@ -97,9 +98,10 @@ export default function Historial() {
                         {act.nota ? `${act.nota} · ` : ''}{diaMes(act.fecha)}
                       </div>
                     </div>
+                    <FotoActividad url={act.foto} titulo={`${act.deporte} · ${diaMes(act.fecha)}`} />
                     <div className="flex-none text-sm font-semibold tabular-nums text-k-text">{Number(act.distancia_km).toFixed(1)} km</div>
                     {esMio && (
-                      <button onClick={() => handleEliminar(act.id)} aria-label="Eliminar actividad" className="flex-none p-1 text-k-text3">
+                      <button onClick={() => handleEliminar(act)} aria-label="Eliminar actividad" className="flex-none p-1 text-k-text3">
                         <Trash2 className="h-4 w-4" strokeWidth={1.7} />
                       </button>
                     )}
