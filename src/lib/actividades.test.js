@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { deporteMasFrecuente, mesesRecientes, porcentaje, semanaActual, sumaKm } from './actividades'
+import { DEPORTES, deporteMasFrecuente, detalleConversion, kmQueCuentan, mesesRecientes, porcentaje, semanaActual, sumaKm } from './actividades'
 import { hoyISO } from './fechas'
 
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 24, 0, 30)) }) // jueves
@@ -35,4 +35,20 @@ it('mesesRecientes acaba en el mes actual', () => {
 it('deporteMasFrecuente', () => {
   expect(deporteMasFrecuente([{ deporte: 'Bici' }, { deporte: 'Correr' }, { deporte: 'Correr' }])).toBe('Correr')
   expect(deporteMasFrecuente([])).toBe(null)
+})
+
+it('kmQueCuentan aplica el factor de cada deporte', () => {
+  expect(kmQueCuentan(1.5, 'Nadar')).toBe(3.75)
+  expect(kmQueCuentan(20, 'Bici estática')).toBe(10)
+  expect(kmQueCuentan(21.1, 'Esquí o snow')).toBe(10.55)
+  for (const d of DEPORTES.filter(d => !['Nadar', 'Bici estática', 'Esquí o snow'].includes(d))) {
+    expect(kmQueCuentan(7.25, d)).toBe(7.25)
+  }
+})
+
+it('detalleConversion recupera los km hechos', () => {
+  const detalle = (km, deporte) => detalleConversion({ deporte, distancia_km: String(kmQueCuentan(km, deporte)) })
+  expect(detalle(1.25, 'Nadar')).toBe('1.25 km × 2.5')
+  expect(detalle(21.1, 'Bici estática')).toBe('21.1 km × 0.5')
+  expect(detalle(8, 'Bici')).toBe(null)
 })

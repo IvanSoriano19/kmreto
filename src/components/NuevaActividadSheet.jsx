@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { CajaCampos, Filete } from '@/components/km/Card'
 import { DEPORTE_ICONOS } from '@/components/icons'
-import { DEPORTES } from '@/lib/actividades'
+import { DEPORTES, factorDe, kmQueCuentan } from '@/lib/actividades'
 import { guardarActividad, useMisGrupos } from '@/lib/datos'
 import { desdeISO, hoyISO } from '@/lib/fechas'
 import { comprimirFoto } from '@/lib/fotos'
@@ -16,6 +16,8 @@ import { sinTecladoEnPantalla } from '@/lib/teclado'
 import { cn } from '@/lib/utils'
 
 const ATAJOS = ['5', '10', '21,1', '42,2']
+
+const enEspanol = n => n.toLocaleString('es-ES', { maximumFractionDigits: 2 })
 
 const fechaLegible = iso => desdeISO(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
 
@@ -36,7 +38,9 @@ export default function NuevaActividadSheet() {
   const { datos: misGrupos } = useMisGrupos(sheetOpen ? yo : null)
 
   const km = parseFloat(String(dist).replace(',', '.'))
-  const distOk = km > 0
+  const kmCuentan = kmQueCuentan(km, deporte)
+  const distOk = kmCuentan > 0
+  const convertida = distOk && factorDe(deporte) !== 1
   const hoy = hoyISO()
   const cuentaEn = (misGrupos || []).filter(g => cuentaEnGrupo({ fecha, deporte }, g)).map(g => g.nombre)
 
@@ -75,7 +79,7 @@ export default function NuevaActividadSheet() {
     setLoading(true)
     let resultado
     try {
-      resultado = await guardarActividad(yo, { deporte, distancia_km: km, fecha, nota: nota || null, foto })
+      resultado = await guardarActividad(yo, { deporte, distancia_km: kmCuentan, fecha, nota: nota || null, foto })
     } catch {
       showToast('Error al guardar la actividad')
       return
@@ -86,7 +90,7 @@ export default function NuevaActividadSheet() {
     reset()
     showToast(resultado.fotoPerdida
       ? 'Actividad guardada, pero la foto no se ha podido subir'
-      : `Actividad guardada · ${String(dist).trim()} km`)
+      : `Actividad guardada · ${convertida ? enEspanol(kmCuentan) : String(dist).trim()} km`)
   }
 
   // En móvil y tablet no se abre el teclado solo: taparía media hoja.
@@ -148,7 +152,7 @@ export default function NuevaActividadSheet() {
                     type="button"
                     onClick={() => setDeporte(d)}
                     className={cn(
-                      'flex flex-col items-center gap-1.5 rounded-2xl border py-3.5 text-[13px] font-medium transition-colors',
+                      'relative flex flex-col items-center gap-1.5 rounded-2xl border py-3.5 text-[13px] font-medium transition-colors',
                       active
                         ? 'border-k-accent bg-k-accent-soft text-k-accent-ink'
                         : 'border-k-sep bg-k-surface text-k-text'
@@ -156,6 +160,9 @@ export default function NuevaActividadSheet() {
                   >
                     <Icon className="h-[26px] w-[26px] text-k-accent-ink" />
                     {d}
+                    {factorDe(d) !== 1 && (
+                      <span className="absolute right-2 top-1.5 text-[11px] font-semibold tabular-nums text-k-text2">×{enEspanol(factorDe(d))}</span>
+                    )}
                   </button>
                 )
               })}
@@ -208,13 +215,14 @@ export default function NuevaActividadSheet() {
           <Button type="submit" size="lg" disabled={!distOk || loading || preparandoFoto} className="flex-none md:min-w-[300px]">
             {loading ? 'Guardando…' : distOk ? `Guardar ${dist} km de ${deporte.toLowerCase()}` : 'Pon los km para guardar'}
           </Button>
-          {misGrupos && (
+          {(misGrupos || convertida) && (
             <p className="text-[13px] leading-snug text-k-text2">
-              {misGrupos.length === 0
+              {convertida && <><span className="font-medium text-k-text">{enEspanol(km)} km × {enEspanol(factorDe(deporte))} = {enEspanol(kmCuentan)} km.</span> </>}
+              {misGrupos && (misGrupos.length === 0
                 ? 'Cuenta en tu total personal. Aún no estás en ningún grupo.'
                 : cuentaEn.length === 0
                   ? 'Cuenta en tu total personal, pero en ninguno de tus grupos por su deporte o su fecha.'
-                  : <>Cuenta en tu total y en <span className="font-medium text-k-text">{cuentaEn.join(', ')}</span>.</>}
+                  : <>Cuenta en tu total y en <span className="font-medium text-k-text">{cuentaEn.join(', ')}</span>.</>)}
             </p>
           )}
           </div>

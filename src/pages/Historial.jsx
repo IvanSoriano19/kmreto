@@ -12,7 +12,7 @@ import { useAppUI } from '@/context/AppUIContext'
 import { useUsuarioId } from '@/context/SesionContext'
 import { sinDatos } from '@/lib/cache'
 import { eliminarActividad, useActividades, useActividadesEnGrupo, useGrupo, usePerfil } from '@/lib/datos'
-import { agruparPorMes, sumaKm } from '@/lib/actividades'
+import { agruparPorMes, detalleConversion, sumaKm } from '@/lib/actividades'
 import { diaMes } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
 
@@ -95,7 +95,7 @@ export default function Historial() {
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-medium text-k-text">{act.deporte}</div>
                       <div className="truncate text-xs text-k-text2">
-                        {act.nota ? `${act.nota} · ` : ''}{diaMes(act.fecha)}
+                        {[detalleConversion(act), act.nota, diaMes(act.fecha)].filter(Boolean).join(' · ')}
                       </div>
                     </div>
                     <FotoActividad url={act.foto} titulo={`${act.deporte} · ${diaMes(act.fecha)}`} />

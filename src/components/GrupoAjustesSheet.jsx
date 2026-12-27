@@ -53,7 +53,8 @@ export function ReglasGrupoForm({ inicial = {}, submitLabel, onSubmit, children 
       objetivo_km: meta,
       objetivo_grupo_km: metaGrupo,
       // Ninguno marcado = cuentan todos los deportes.
-      deportes: deportes.length ? DEPORTES.filter(d => deportes.includes(d)) : null,
+      // Todos marcados es lo mismo que ninguno: así cuentan también los que se añadan después.
+      deportes: deportes.length && !DEPORTES.every(d => deportes.includes(d)) ? DEPORTES.filter(d => deportes.includes(d)) : null,
       fecha_inicio: fechaInicio,
       fecha_fin: fechaFin || null,
     })

@@ -2,7 +2,26 @@ import { desdeISO, fechaISO } from './fechas'
 
 // Orden de deportes tal y como aparece en el selector de "Nueva actividad".
 // Los iconos de línea viven en components/icons.jsx.
-export const DEPORTES = ['Correr', 'Caminar', 'Bici', 'Trail', 'Senderismo', 'Otro']
+export const DEPORTES = ['Correr', 'Caminar', 'Bici', 'Trail', 'Senderismo', 'Nadar', 'Bici estática', 'Esquí o snow', 'Otro']
+
+// Deportes en los que cada km no cuenta como uno, según lo que cuestan. En
+// `distancia_km` se guardan ya los km que cuentan, así que las sumas, metas y
+// clasificaciones no tienen que saber nada de esto.
+const FACTORES = { Nadar: 2.5, 'Bici estática': 0.5, 'Esquí o snow': 0.5 }
+
+export const factorDe = deporte => FACTORES[deporte] ?? 1
+
+// Km que cuentan, con los dos decimales que guarda la base de datos.
+export const kmQueCuentan = (km, deporte) => Math.round(km * factorDe(deporte) * 100) / 100
+
+// '1.5 km × 2.5' para una actividad convertida; null si cuenta tal cual. Al
+// deshacer una reducción se pierde el segundo decimal, por eso no se enseña.
+export function detalleConversion({ deporte, distancia_km }) {
+  const factor = factorDe(deporte)
+  if (factor === 1) return null
+  const reales = Number((distancia_km / factor).toFixed(factor > 1 ? 2 : 1))
+  return `${reales} km × ${factor}`
+}
 
 // Suma de km de una lista de actividades ({ distancia_km }).
 export const sumaKm = acts => acts.reduce((s, a) => s + Number(a.distancia_km), 0)

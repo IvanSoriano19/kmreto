@@ -110,6 +110,33 @@ export function IconSenderismo(props) {
   )
 }
 
+export function IconNadar(props) {
+  return (
+    <Svg strokeWidth={1.8} {...props}>
+      <circle cx="17.4" cy="9.4" r="2" />
+      <path d="M4.4 14.2 9.8 11 7.4 7.4l4.8-1.6M9.8 11l3.6 3.2M3 18.4c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0" />
+    </Svg>
+  )
+}
+
+export function IconBiciEstatica(props) {
+  return (
+    <Svg strokeWidth={1.8} {...props}>
+      <circle cx="15.6" cy="14.4" r="3.8" />
+      <path d="M4 20.6h16M9.4 20.6 7 7.6M4.8 7.6h4.4M8.2 14.4h7.4M17 10.8 15.8 4.4h3.4" />
+    </Svg>
+  )
+}
+
+export function IconEsqui(props) {
+  return (
+    <Svg strokeWidth={1.8} {...props}>
+      <circle cx="15" cy="4.6" r="2" />
+      <path d="M12.4 7.8 8.8 11.4l4.4 2.4-1.8 4.4M12.4 7.8l2.8 3.2 3.6.2M3.4 15.6l14 5.2c1.2.4 2.4.2 3.2-.8" />
+    </Svg>
+  )
+}
+
 export function IconOtro(props) {
   return (
     <Svg strokeWidth={1.8} {...props}>
@@ -150,6 +177,9 @@ export const DEPORTE_ICONOS = {
   Bici: IconBici,
   Trail: IconTrail,
   Senderismo: IconSenderismo,
+  Nadar: IconNadar,
+  'Bici estática': IconBiciEstatica,
+  'Esquí o snow': IconEsqui,
   Otro: IconOtro,
 }
 
