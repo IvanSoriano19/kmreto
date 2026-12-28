@@ -6,7 +6,7 @@
  * Tokens de marca de Destino Diario. Paleta oficial (ver src/lib/marca.js):
  *   bosque #0F3B2E · pino #4F7A61 · salvia #A9C5B0 · arena #EDE8DF · crema #FAF9F6
  * Modo claro: fondo crema cálido, superficies blancas y verde bosque como acento.
- * Modo oscuro: verde bosque profundo de fondo y salvia como acento.
+ * Modo oscuro: grises carbón neutros y salvia como único color.
  */
 :root {
   --k-bg: #F5F2EC;
@@ -30,22 +30,23 @@
 }
 
 :root.dark {
-  --k-bg: #0A1E18;
-  --k-surface: #12302A;
-  --k-sep: rgba(169, 197, 176, .16);
-  --k-text: #FAF9F6;
-  --k-text2: rgba(250, 249, 246, .76);
-  --k-text3: rgba(250, 249, 246, .62);
-  --k-fill: rgba(169, 197, 176, .12);
+  color-scheme: dark;
+  --k-bg: #141514;
+  --k-surface: #212322;
+  --k-sep: rgba(255, 255, 255, .10);
+  --k-text: #F4F3F0;
+  --k-text2: rgba(244, 243, 240, .74);
+  --k-text3: rgba(244, 243, 240, .60);
+  --k-fill: rgba(255, 255, 255, .08);
   --k-accent: #A9C5B0;
   --k-accent-ink: #A9C5B0;
   --k-accent-soft: rgba(169, 197, 176, .16);
-  --k-accent-foreground: #0F3B2E;
-  --k-nav: rgba(18, 48, 42, .82);
+  --k-accent-foreground: #14231B;
+  --k-nav: #1B1D1C;
   --k-danger: #FF7A66;
-  --k-brand: #FAF9F6;
-  --k-brand-foreground: #0F3B2E;
-  --k-brand-ink: #FAF9F6;
+  --k-brand: #F4F3F0;
+  --k-brand-foreground: #141514;
+  --k-brand-ink: #F4F3F0;
 }
 
 /* Hueco superior que tapa el sistema: la zona segura y, con la app instalada en
