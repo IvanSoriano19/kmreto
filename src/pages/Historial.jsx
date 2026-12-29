@@ -18,6 +18,9 @@ import { cn } from '@/lib/utils'
 
 const TODOS = 'Todos'
 
+// "24 dic" o "1,5 km × 2,5" pasan enteros a la línea siguiente.
+const sinPartir = texto => texto?.replaceAll(' ', '\u00a0')
+
 // Mis actividades o, desde la clasificación de un grupo (?grupo=), las de una
 // persona que cuentan en ese grupo.
 export default function Historial() {
@@ -82,7 +85,7 @@ export default function Historial() {
           {agruparPorMes(filtradas).map(([mes, delMes]) => (
             <div key={mes} className="flex flex-col gap-2">
               <div className="flex items-center gap-2.5 px-4 md:px-6">
-                <p className="whitespace-nowrap text-[13px] font-semibold capitalize text-k-text2">{mes}</p>
+                <p className="whitespace-nowrap text-[13px] font-semibold text-k-text2 first-letter:uppercase">{mes}</p>
                 <div className="h-px flex-1 bg-k-sep" />
                 <p className="text-xs tabular-nums text-k-text2">{sumaKm(delMes).toFixed(1)} km</p>
               </div>
@@ -94,8 +97,8 @@ export default function Historial() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-medium text-k-text">{act.deporte}</div>
-                      <div className="truncate text-xs text-k-text2">
-                        {[detalleConversion(act), act.nota, diaMes(act.fecha)].filter(Boolean).join(' · ')}
+                      <div className="text-xs text-k-text2">
+                        {[sinPartir(detalleConversion(act)), act.nota, sinPartir(diaMes(act.fecha))].filter(Boolean).join(' · ')}
                       </div>
                     </div>
                     <FotoActividad url={act.foto} titulo={`${act.deporte} · ${diaMes(act.fecha)}`} />

@@ -61,9 +61,11 @@ export default function Register() {
           <Filete />
           <Input type="email" placeholder="Email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required />
           <Filete />
-          <Input type="password" placeholder="Contraseña (mín. 6 caracteres)" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} required />
+          <Input type="password" placeholder="Contraseña" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} required />
         </CajaCampos>
-        {error && <p className="text-[13px] text-k-danger">{error}</p>}
+        <p className={`text-[13px] ${error ? 'text-k-danger' : 'text-k-text2'}`}>
+          {error || 'La contraseña, de al menos 6 caracteres.'}
+        </p>
         <Button type="submit" size="lg" disabled={loading} className="mt-1 justify-start">
           {loading ? 'Creando cuenta…' : 'Crear cuenta'}
         </Button>

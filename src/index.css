@@ -71,6 +71,8 @@ body {
   min-height: 100dvh;
   background-color: var(--k-bg);
   color: var(--k-text);
+  /* Una palabra larguísima (nombres, notas) se parte antes que salirse de su caja */
+  overflow-wrap: break-word;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
 }

@@ -62,7 +62,7 @@ export default function Inicio() {
                 {!meta ? (
                     <>Sin meta personal. <button onClick={() => navigate('/perfil')} className="font-medium text-k-accent-ink">Ponte una</button></>
                 ) : kmFaltan > 0 ? (
-                    <>Te quedan <span className="font-medium text-k-text">{kmFaltan.toFixed(1)} km</span> para tus {meta} del año.</>
+                    <>Te quedan <span className="whitespace-nowrap font-medium text-k-text">{kmFaltan.toFixed(1)} km</span> para tus {meta} del año.</>
                 ) : '¡Has cumplido tu meta del año! 🎉'}
             </TarjetaProgreso>
 
@@ -85,7 +85,7 @@ export default function Inicio() {
                 <div className="flex items-center justify-between">
                     <p className="text-[13px] font-semibold text-k-text2">Tus grupos</p>
                     {grupos.datos.length > 0 && (
-                        <Button variant="link" size="sm" onClick={() => navigate('/grupos')}>Ver todos</Button>
+                        <Button variant="link" size="sm" className="px-0" onClick={() => navigate('/grupos')}>Ver todos</Button>
                     )}
                 </div>
                 {grupos.datos.length > 0 ? (

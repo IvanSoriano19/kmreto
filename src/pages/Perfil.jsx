@@ -88,12 +88,12 @@ function AjustesPerfil({ perfil, userId }) {
         <>
             <ListCard>
                 <div className="flex items-center justify-between gap-3 px-4 py-3">
-                    <span className="text-[15px] text-k-text">Tu nombre</span>
+                    <span className="flex-none text-[15px] text-k-text">Tu nombre</span>
                     <input
                         value={nombre}
                         onChange={e => setNombre(e.target.value)}
                         onBlur={handleGuardarNombre}
-                        className="w-36 rounded-lg bg-k-fill px-2.5 py-1.5 text-right text-sm font-medium text-k-text outline-none"
+                        className="min-w-0 max-w-[280px] flex-1 rounded-lg bg-k-fill px-2.5 py-1.5 text-right text-sm font-medium text-k-text outline-none"
                     />
                 </div>
 
@@ -111,7 +111,7 @@ function AjustesPerfil({ perfil, userId }) {
                             value={objetivo}
                             onChange={e => setObjetivo(e.target.value)}
                             onBlur={handleGuardarObjetivo}
-                            className="w-[66px] rounded-lg bg-k-fill px-2 py-1.5 text-right text-sm font-semibold tabular-nums text-k-text outline-none placeholder:text-k-text3"
+                            className="w-24 rounded-lg bg-k-fill px-2 py-1.5 text-right text-sm font-semibold tabular-nums text-k-text outline-none placeholder:text-k-text3"
                         />
                         <span className="text-[13px] text-k-text2">km</span>
                     </div>

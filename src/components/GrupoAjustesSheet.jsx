@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { X } from 'lucide-react'
 import { useAppUI } from '@/context/AppUIContext'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetCloseButton } from '@/components/ui/sheet'
 import { Input } from '@/components/ui/input'
@@ -65,7 +66,7 @@ export function ReglasGrupoForm({ inicial = {}, submitLabel, onSubmit, children 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <CajaCampos>
-        <Input placeholder="Nombre del grupo, p. ej. Club Runners 2026" value={nombre} onChange={e => setNombre(e.target.value)} />
+        <Input placeholder="Nombre del grupo" value={nombre} onChange={e => setNombre(e.target.value)} />
       </CajaCampos>
 
       <div className="flex flex-col gap-2">
@@ -106,7 +107,9 @@ export function ReglasGrupoForm({ inicial = {}, submitLabel, onSubmit, children 
             <span className="flex items-center gap-2">
               <input type="date" value={fechaFin} min={fechaInicio} onChange={e => setFechaFin(e.target.value)} className={inputDerecha} />
               {fechaFin && (
-                <button type="button" onClick={() => setFechaFin('')} className="text-[13px] text-k-accent-ink">Quitar</button>
+                <button type="button" onClick={() => setFechaFin('')} aria-label="Quitar la fecha de fin" className="-m-2 flex-none p-2 text-k-text3">
+                  <X className="h-4 w-4" strokeWidth={2} />
+                </button>
               )}
             </span>
           </Fila>

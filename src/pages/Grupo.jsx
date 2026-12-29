@@ -83,14 +83,14 @@ export default function Grupo() {
             {/* Mi progreso en este grupo */}
             <TarjetaProgreso pct={porcentaje(mio.km, reto.objetivo_km)} km={mio.km} unidad="km">
                 {kmFaltan > 0
-                    ? <>Te quedan <span className="font-medium text-k-text">{kmFaltan.toFixed(1)} km</span> para los {reto.objetivo_km} por persona.</>
+                    ? <>Te quedan <span className="whitespace-nowrap font-medium text-k-text">{kmFaltan.toFixed(1)} km</span> para los {reto.objetivo_km} por persona.</>
                     : '¡Has cumplido la meta del grupo! 🎉'}
             </TarjetaProgreso>
 
             {/* Entre todos */}
             <Card className="flex flex-col gap-3 bg-k-accent-soft shadow-none">
                 <p className="text-[13px] font-semibold text-k-accent-ink">Entre todos</p>
-                <div className="flex items-baseline gap-1.5">
+                <div className="flex flex-wrap items-baseline gap-x-1.5">
                     <span className="text-[30px] font-semibold tracking-[-0.025em] tabular-nums text-k-accent-ink">{kmGrupo.toFixed(1)}</span>
                     <span className="text-sm text-k-text2">
                         {reto.objetivo_grupo_km
@@ -150,10 +150,10 @@ export default function Grupo() {
                 {ranking.length > 1 && (
                     <div className="flex items-start gap-2.5 rounded-lg bg-k-accent-soft p-3.5">
                         <IconRanking className="mt-0.5 h-[18px] w-[18px] flex-none text-k-accent-ink" strokeWidth={1.7} />
-                        <p className="text-[13px] leading-relaxed text-k-accent-ink">
+                        <p className="min-w-0 text-[13px] leading-relaxed text-k-accent-ink">
                             {miPos === 0
                                 ? <>¡Vas primero! Sigue así.</>
-                                : <>Vas {miPos + 1}º, a <span className="font-semibold">{(lider.km - mio.km).toFixed(1)} km</span> de {lider.nombre}.</>}
+                                : <>Vas {miPos + 1}º, a <span className="whitespace-nowrap font-semibold">{(lider.km - mio.km).toFixed(1)} km</span> de {lider.nombre}.</>}
                         </p>
                     </div>
                 )}
@@ -193,7 +193,7 @@ export default function Grupo() {
                     </ListRow>
                     <ListRow>
                         <span className="text-[15px] text-k-text">Cuentan</span>
-                        <span className="truncate text-right text-[15px] text-k-text2">{deportesGrupo(reto)}</span>
+                        <span className="min-w-0 text-right text-[15px] text-k-text2">{deportesGrupo(reto)}</span>
                     </ListRow>
                     {cuentoDesde && (
                         <ListRow>

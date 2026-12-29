@@ -121,7 +121,11 @@ export default function NuevaActividadSheet() {
                 onChange={e => setDist(e.target.value)}
                 placeholder="0,0"
                 inputMode="decimal"
-                className="w-[150px] bg-transparent text-right text-[56px] font-semibold leading-tight tracking-[-0.04em] text-k-text outline-none tabular-nums placeholder:text-k-text3"
+                style={{ width: `${Math.max(dist.length, 4) * 0.67}em` }}
+                className={cn(
+                  'h-[70px] min-w-0 bg-transparent text-right font-semibold tracking-[-0.04em] text-k-text outline-none tabular-nums placeholder:text-k-text3',
+                  dist.length > 5 ? 'text-[40px]' : 'text-[56px]'
+                )}
               />
               <span className="text-[22px] text-k-text2">km</span>
             </label>
@@ -152,7 +156,7 @@ export default function NuevaActividadSheet() {
                     type="button"
                     onClick={() => setDeporte(d)}
                     className={cn(
-                      'relative flex flex-col items-center gap-1.5 rounded-2xl border py-3.5 text-[13px] font-medium transition-colors',
+                      'relative flex flex-col items-center gap-1.5 rounded-2xl border px-1 py-3.5 text-[12px] font-medium leading-tight min-[360px]:text-[13px] transition-colors',
                       active
                         ? 'border-k-accent bg-k-accent-soft text-k-accent-ink'
                         : 'border-k-sep bg-k-surface text-k-text'
@@ -212,7 +216,7 @@ export default function NuevaActividadSheet() {
 
           {/* Siempre a la vista, también con el teclado abierto */}
           <div className="sticky bottom-0 flex flex-col gap-2 border-t border-k-sep bg-k-bg px-5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-3 md:flex-row md:items-center md:gap-4">
-          <Button type="submit" size="lg" disabled={!distOk || loading || preparandoFoto} className="flex-none md:min-w-[300px]">
+          <Button type="submit" size="lg" disabled={!distOk || loading || preparandoFoto} className="flex-none whitespace-normal leading-tight md:min-w-[300px]">
             {loading ? 'Guardando…' : distOk ? `Guardar ${dist} km de ${deporte.toLowerCase()}` : 'Pon los km para guardar'}
           </Button>
           {(misGrupos || convertida) && (
