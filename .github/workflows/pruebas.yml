@@ -1,0 +1,23 @@
+name: Pruebas
+
+# Comprueba la rama `pruebas`. Si va bien, pages.yml la publica en
+# https://<usuario>.github.io/kmreto/pruebas/ sin tocar la app de verdad.
+on:
+  push:
+    branches: [pruebas]
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

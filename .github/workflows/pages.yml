@@ -1,8 +1,17 @@
 name: Publicar en GitHub Pages
 
+# Pages da una sola web por repositorio, así que se publican juntas:
+#   /kmreto/          la app de verdad, siempre desde `master`
+#   /kmreto/pruebas/  la rama `pruebas`, para ver cambios antes de pasarlos
 on:
   push:
     branches: [master]
+  # Pages solo deja publicar desde `master`; los cambios de `pruebas` llegan
+  # por aquí cuando pruebas.yml ha terminado bien.
+  workflow_run:
+    workflows: [Pruebas]
+    types: [completed]
+    branches: [pruebas]
   workflow_dispatch:
 
 permissions:
@@ -16,23 +25,37 @@ concurrency:
 
 jobs:
   publicar:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.despliegue.outputs.page_url }}
+    env:
+      BASE: /${{ github.event.repository.name }}/
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: master
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm test
-      # La web se sirve en https://<usuario>.github.io/kmreto/
-      - run: npm run build -- --base=/${{ github.event.repository.name }}/
+      - run: npm run build -- --base=$BASE
       # Pages no conoce las rutas de la app (/grupos, /perfil…): al recargar en
       # una de ellas sirve 404.html, que es la propia app.
       - run: cp dist/index.html dist/404.html
+
+      # Si `pruebas` falla o no existe, la app de verdad se publica igual.
+      - name: Añadir la versión de pruebas
+        continue-on-error: true
+        run: |
+          git fetch --depth=1 origin pruebas
+          git worktree add ../pruebas FETCH_HEAD
+          (cd ../pruebas && npm ci && npm run build -- --base=${BASE}pruebas/)
+          node .github/preparar-pruebas.mjs dist ../pruebas/dist $BASE
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
