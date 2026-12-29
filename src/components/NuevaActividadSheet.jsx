@@ -21,6 +21,11 @@ const enEspanol = n => n.toLocaleString('es-ES', { maximumFractionDigits: 2 })
 
 const fechaLegible = iso => desdeISO(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
 
+// Lo que ocupa la distancia escrita (cifras de 0,63em; la coma, la mitad), para
+// que el número y "km" queden centrados juntos.
+const anchoDistancia = dist =>
+  `${[...(dist || '0,0')].reduce((ancho, c) => ancho + (/\d/.test(c) ? 0.63 : 0.32), 0.08).toFixed(2)}em`
+
 export default function NuevaActividadSheet() {
   const { sheetOpen, closeSheet, showToast } = useAppUI()
   const yo = useUsuarioId()
@@ -121,7 +126,7 @@ export default function NuevaActividadSheet() {
                 onChange={e => setDist(e.target.value)}
                 placeholder="0,0"
                 inputMode="decimal"
-                style={{ width: `${Math.max(dist.length, 4) * 0.67}em` }}
+                style={{ width: anchoDistancia(dist) }}
                 className={cn(
                   'h-[70px] min-w-0 bg-transparent text-right font-semibold tracking-[-0.04em] text-k-text outline-none tabular-nums placeholder:text-k-text3',
                   dist.length > 5 ? 'text-[40px]' : 'text-[56px]'
@@ -129,13 +134,13 @@ export default function NuevaActividadSheet() {
               />
               <span className="text-[22px] text-k-text2">km</span>
             </label>
-            <div className="flex flex-wrap justify-center gap-2">
+            <div className="flex flex-wrap justify-center gap-x-1.5 gap-y-2 [@media(min-width:380px)]:gap-x-2">
               {ATAJOS.map(q => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => setDist(q)}
-                  className="whitespace-nowrap rounded-full border border-k-sep bg-k-surface px-3.5 py-2 text-[14px] tabular-nums text-k-text"
+                  className="whitespace-nowrap rounded-full border border-k-sep bg-k-surface px-2 py-2 text-[14px] [@media(min-width:380px)]:px-3.5 tabular-nums text-k-text"
                 >
                   {q} km
                 </button>
@@ -156,7 +161,7 @@ export default function NuevaActividadSheet() {
                     type="button"
                     onClick={() => setDeporte(d)}
                     className={cn(
-                      'relative flex flex-col items-center gap-1.5 rounded-2xl border px-1 py-3.5 text-[12px] font-medium leading-tight min-[360px]:text-[13px] transition-colors',
+                      'relative flex flex-col items-center gap-1.5 rounded-2xl border px-1 py-3.5 text-[12px] font-medium leading-tight [@media(min-width:360px)]:text-[13px] transition-colors',
                       active
                         ? 'border-k-accent bg-k-accent-soft text-k-accent-ink'
                         : 'border-k-sep bg-k-surface text-k-text'

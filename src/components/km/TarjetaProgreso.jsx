@@ -11,7 +11,7 @@ const tamanoNumero = texto => `min(36px, calc(100cqw / ${(texto.length * 0.62).t
 export function TarjetaProgreso({ pct, km, unidad, children }) {
   const numero = km.toFixed(1)
   return (
-    <Card className="flex items-center gap-4 min-[360px]:gap-5">
+    <Card className="flex items-center gap-4 [@media(min-width:360px)]:gap-5">
       {pct !== null && <RingProgress pct={pct} />}
       <div className="flex min-w-0 flex-1 flex-col gap-2 [container-type:inline-size]">
         <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
